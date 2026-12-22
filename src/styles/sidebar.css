@@ -41,12 +41,120 @@
 /* █ █ █ █▀▄ █▀▀ █▀▀ █ █ █▀ ▀█▀ █▀█ █▀▄▀█ █ ▀█ ▄▀█ ▀█▀ █ █▀█ █▄ █ █▄▄ █ █ ▀█▀ ▀█▀ █▀█ █▄ █ */
 /* █▀█ █ █▄▀ ██▄ █▄▄ █▄█ ▄█  █  █▄█ █ ▀ █ █ █▄ █▀█  █  █ █▄█ █ ▀█ █▄█ █▄█  █   █  █▄█ █ ▀█ */
 
-:scope[hideCustomizationButton="true"] .settings-button {
+/* Toujours laisser une entrée vers les réglages quand le menu est absent. */
+:scope[hideCustomizationButton="true"]:has(#moreOption-Options) > body > .settings-button {
   display: none;
 }
 
-:scope[hideCustomizationButton="false"] .settings-button {
+.cd-sidebar-options > li[hidden] {
+  display: none !important;
+}
+
+.cd-sidebar-action {
+  padding: 0;
+  background: transparent;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* La nouvelle interface place la navigation dans un dialogue. On conserve
+   son en-tête, ses profils, son défilement et sa gestion des petits écrans. */
+#container-menu.cd-sidebar-menu {
+  --cd-menu-bg: var(--ed-primary-lightest, #f5f8ff);
+  --cd-menu-fg: var(--ed-primary-darkest, #00174d);
+  background: var(--cd-menu-bg);
+}
+
+:scope[sidebardarkmode="true"] #container-menu.cd-sidebar-menu {
+  --cd-menu-bg: var(--ed-primary-darkest, #00174d);
+  --cd-menu-fg: var(--ed-primary-lightest, #f5f8ff);
+}
+
+/* La palette d'accent est inversée par le mode sombre de la page. */
+:scope[darkmode="true"] #container-menu.cd-sidebar-menu {
+  --cd-menu-bg: hsl(var(--colorbase, 222), 15%, 19%);
+  --cd-menu-fg: #f5f8ff;
+}
+
+:scope[darkmode="true"][sidebardarkmode="true"] #container-menu.cd-sidebar-menu {
+  --cd-menu-bg: hsl(var(--colorbase, 222), 55%, 11%);
+}
+
+#container-menu.cd-sidebar-menu .ed-menu-list-wrapper {
+  background-color: var(--cd-menu-bg);
+}
+
+#container-menu.cd-sidebar-menu .block-item a:not(.item-actif),
+#container-menu.cd-sidebar-menu .cd-sidebar-action {
+  color: var(--cd-menu-fg);
+}
+
+#container-menu.cd-sidebar-menu .cd-sidebar-options {
+  order: 1;
+  flex: none;
+  padding: 8px 12px;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--cd-menu-fg) 20%, transparent);
+}
+
+#container-menu.cd-sidebar-menu .cd-sidebar-action {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+#container-menu.cd-sidebar-menu .cd-sidebar-action:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+#container-menu.cd-sidebar-menu .cd-sidebar-action svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+#container-menu.cd-sidebar-menu.collapsed .cd-sidebar-action {
+  justify-content: center;
+}
+
+/* Le bouton de repli d'ÉcoleDirecte reste prioritaire. Seul le menu ouvert
+   se réduit au repos, sur les écrans où le survol est possible. */
+@media (min-width: 1280px) and (hover: hover) {
+  :scope:not([pinnedsidebar="true"]) #container-menu.cd-sidebar-menu:not(.collapsed, :hover, :focus-within) {
+    width: 86px;
+    overflow-x: hidden;
+  }
+
+  :scope:not([pinnedsidebar="true"]) #container-menu.cd-sidebar-menu:not(.collapsed, :hover, :focus-within)
+    :is(.ed-espace-title-libelle, .avatar-name, .avatar-name-container, .ed-menu-plus, .item-name) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :scope:not([pinnedsidebar="true"]) #container-menu.cd-sidebar-menu:not(.collapsed, :hover, :focus-within)
+    :is(.ed-espace-title, .title-space, .title-menu-eleve, .block-item > a, .cd-sidebar-action) {
+    justify-content: center;
+    column-gap: 0;
+  }
+
+  :scope:not([pinnedsidebar="true"]) #container-menu.cd-sidebar-menu:not(.collapsed, :hover, :focus-within) .badge-highlighted {
+    position: absolute;
+    bottom: 2px;
+    right: 12px;
+  }
+}
+
+/* Ancien affichage avec barre de compte séparée. */
+:scope.new-menu ed-authenticated-layout #main-part > header .navbar-nav {
+  display: none;
 }
 
 /* █   ▄▀█ █▄█ █▀█ █ █ ▀█▀ */

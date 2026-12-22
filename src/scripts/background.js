@@ -43,7 +43,13 @@ browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.type === "CD_OPEN_BAC_CALCULATOR" && sender?.tab?.id !== undefined) {
-    chrome.sidePanel.open({ tabId: sender.tab.id }).catch((error) => log.warn("BACKGROUND", `Impossible d'ouvrir le calculateur : ${error}`));
+    // Certains navigateurs Chromium n’exposent pas le panneau latéral.
+    const openTab = () => chrome.tabs.create({ url: chrome.runtime.getURL("pages/bac/sidebar.html") });
+    if (chrome.sidePanel?.open) {
+      chrome.sidePanel.open({ tabId: sender.tab.id }).catch(openTab);
+    } else {
+      openTab();
+    }
     return;
   }
 });
