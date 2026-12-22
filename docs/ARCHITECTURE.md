@@ -51,7 +51,7 @@ Le fichier `src/manifest.json` charge les scripts sur les pages EcoleDirecte dan
 3. `core/settings/settings.js` initialise le modèle et la migration du stockage ;
 4. `core/settings/parameters.js` déclare les groupes et les paramètres ;
 5. `utils/` charge les fonctions partagées ;
-6. `scripts/main.js` démarre le gestionnaire de modules ;
+6. `scripts/main.js` attend à la fois le DOM et la lecture des réglages avant de démarrer les modules ;
 7. les modules de `src/modules/` s’enregistrent et appliquent leurs fonctionnalités ;
 8. `popups/campaigns.js` puis `popupManager.js` gèrent les messages contextuels.
 
@@ -92,6 +92,16 @@ La migration doit toujours transformer l’ancien format vers le nouveau avant d
 - affichage du bouton d’ouverture du calculateur du bac.
 
 Lorsque les notes custom sont désactivées, le module doit retirer leur logique et leurs résultats dérivés, pas seulement masquer les boutons.
+
+### Portail ÉcoleDirecte de décembre 2026
+
+Le tableau d’évaluations se trouve dans `ed-eleve-evaluations .encart-notes`. Le sélecteur historique `#encart-notes` reste pris en charge. Angular peut remplacer le tableau ou modifier une note existante. Pour conserver les événements du site, le module retire ses propres ajouts avant chaque calcul et conserve les nœuds natifs.
+
+Dans **Notes → Évaluations**, les moyennes sont estimées à partir des nombres affichés. Chaque note est ramenée sur 20 avant pondération. En l’absence de coefficient visible, la valeur par défaut est 1. Une cellule de coefficient vide dans une colonne présente indique un coefficient nul. Les moyennes publiées par l’établissement sont prioritaires par défaut, sauf en cas de simulation ou de recalcul forcé.
+
+Les deux onglets ne sont pas forcément présents en même temps dans le DOM. Ouvrir **Moyennes**, puis revenir dans **Évaluations** permet d’afficher les moyennes de classe disponibles. Le module réutilise le relevé en mémoire pour le même élève et la même période. Il ne change pas d’onglet et n’interroge pas l’API.
+
+Les simulations du nouveau portail sont conservées dans le stockage local du site par profil, année et période. Les anciennes simulations sans identifiant d’élève restent dans le stockage historique. Elles ne sont pas attribuées automatiquement à un élève. Les préférences synchronisées conservent leur schéma V1.
 
 ## Interface de réglages
 
@@ -135,7 +145,7 @@ Les sources du calculateur sont dans `src/pages/bac/source/` :
 - `app.css` contient ses styles ;
 - `sidebar.html` et `assets/` sont les fichiers produits par le build.
 
-Le calculateur est chargé dans le side panel déclaré par le manifeste. Les moyennes envoyées depuis le tableau utilisent les événements de glisser-déposer et le format `application/x-customdirecte-average`.
+Le calculateur est chargé dans le panneau latéral déclaré par le manifeste. Si le navigateur ne peut pas ouvrir ce panneau, il s’ouvre dans un onglet. Les moyennes envoyées depuis le tableau utilisent les événements de glisser-déposer et le format `application/x-customdirecte-average`.
 
 ## Commandes de développement
 
@@ -157,6 +167,18 @@ npm run popup:preview:legacy
 
 Pour tester l’extension, charger le dossier `src/` dans Chrome via `chrome://extensions`, en activant le mode développeur.
 
+### Test d’intégration
+
+Le test charge l’extension complète dans un profil temporaire de Chromium. Les pages sont servies localement par Playwright avec des notes fictives. Aucun compte n’est nécessaire.
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Pour utiliser un navigateur de test déjà installé, définir `CHROMIUM_PATH` avec le chemin de son exécutable. Le test couvre le chargement différé, le remplacement du tableau, les simulations, les paramètres, les deux interfaces, le menu et le transfert de moyennes au calculateur du bac.
+
 ## Règles de contribution
 
 - conserver le modèle de paramètres sans accès au DOM ;
@@ -171,7 +193,7 @@ Pour tester l’extension, charger le dossier `src/` dans Chrome via `chrome://e
 
 Avant publication :
 
-1. vérifier la version dans `src/manifest.json` ;
+1. vérifier `version` (numéro technique Chrome) et `version_name` (version publique affichée dans les deux interfaces) dans `src/manifest.json` ;
 2. reconstruire le popup et le calculateur BAC ;
 3. lancer `npm run popup:validate` ;
 4. vérifier l’installation depuis `src/` ;
