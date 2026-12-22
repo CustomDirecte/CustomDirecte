@@ -10,131 +10,93 @@ var noteTableModule = {
   groupId: "notesTable",
   _observer: null,
   _params: {},
-  _averageTable: false,
-  _originalTableParent: null,
-  _originalGradeTable: null,
+  _reports: new WeakMap(),
+  _table: null,
   _tippyState: false,
+  _containerSelector: ".encart-notes, #encart-notes",
 
-  /* ─── start ─────────────────────────────────────────── */
-
-  /**
-   * Démarre le module : synchronise les attributs HTML, injecte CSS et Tippy,
-   * puis lance le MutationObserver pour détecter et analyser les tableaux de notes.
-   * @param {Object} params - Paramètres du groupe "notesTable".
-   */
+  /** Suit le rendu Angular, y compris si le tableau existe déjà au démarrage. */
   start(params) {
-    log.info("NOTETABLE", "Démarrage");
     this._params = params;
-
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) document.documentElement.setAttribute(key, value);
     }
-    log.debug("NOTETABLE", `${Object.keys(params).length} attribut(s) HTML synchronisés`);
 
-    if (this._observer) {
-      this._observer.disconnect();
-      this._observer = null;
-      log.debug("NOTETABLE", "Observer précédent déconnecté");
-    }
-
+    this._observer?.disconnect();
     this._setupCSS();
     this._injectTippy();
 
-    this._observer = new MutationObserver(() => {
-      const tableParent = document.getElementById("encart-notes");
-      const periodeElement = document.getElementById("unePeriode");
-
-      if (typeof this._averageTable === "undefined") this._averageTable = false;
-
-      let averageTableSearch;
-      try {
-        averageTableSearch = periodeElement.dataset.averageTableSearch || false;
-      } catch {
-        averageTableSearch = true;
+    const selector = this._containerSelector + ", #encart-moyennes";
+    this._observer = new MutationObserver((mutations) => {
+      if (this._table && !this._table.isConnected) {
+        this._table = null;
+        if (this._tippyState) window.postMessage("tippy-noteEvent-disable", "*");
+        document.querySelector(".cd-modal-overlay")?.remove();
       }
-
-      if (tableParent && periodeElement && !averageTableSearch) {
-        periodeElement.dataset.averageTableSearch = true;
-        try {
-          const activeTab = periodeElement.querySelector("li.active > a");
-          const tabs = periodeElement.querySelectorAll("[role=tab]");
-          const averageTableFound = periodeElement.dataset.averageTableFound;
-
-          if (tabs && !averageTableFound && activeTab) {
-            try {
-              for (let i = 0; i < tabs.length; i++) {
-                const element = tabs[i];
-                if (element === activeTab) continue;
-                element.click();
-                if (!document.getElementById("encart-moyennes")) continue;
-                if (document.getElementById("encart-moyennes").querySelector("table")) {
-                  log.debug("NOTETABLE", "averageTable trouvé");
-                  this._averageTable = document.getElementById("encart-moyennes").querySelector("table").cloneNode(true);
-                  periodeElement.dataset.averageTableFound = true;
-                  break;
-                }
-              }
-            } catch (err) {
-              log.warn("NOTETABLE", `Erreur recherche averageTable : ${err}`);
-            }
-            activeTab.click();
-            return;
-          }
-        } catch (err) {
-          log.warn("NOTETABLE", `averageTable introuvable : ${err}`);
-        }
-      }
-
-      if (tableParent && tableParent.dataset.averageCalculator !== "true") {
-        log.debug("NOTETABLE", "Nouveau tableau détecté");
-        if (tableParent.querySelector("table")) {
-          this._originalTableParent = tableParent;
-          this._originalGradeTable = tableParent.querySelector("table").cloneNode(true);
-        }
-        tableParent.dataset.averageCalculator = true;
-        this._calculator(tableParent, this._averageTableAnalysis(this._averageTable));
-      }
+      const changed = mutations.some(({ target, addedNodes }) => {
+        const element = target.nodeType === Node.ELEMENT_NODE ? target : target.parentElement;
+        if (element?.closest(selector)) return true;
+        return [...addedNodes].some((node) => node.matches?.(selector) || node.querySelector?.(selector));
+      });
+      if (changed) this._refresh();
     });
-
-    this._observer.observe(document.body, { childList: true, subtree: true });
-    log.info("NOTETABLE", "Démarrage complet — MutationObserver actif");
+    this._refresh();
   },
 
-  /* ─── onParamChange ─────────────────────────────────── */
+  _refresh() {
+    if (!this._observer) return;
+    // Nos propres ajouts ne doivent jamais déclencher un second calcul.
+    this._observer.disconnect();
+    try {
+      // Les onglets « Moyennes » et « Évaluations » sont rendus à tour de rôle.
+      // Lire seulement l'onglet consulté, sans changer de vue à la place de l'élève.
+      const reportOwner = (element) => element?.closest("ed-eleve-notes-template") || element?.closest("ed-une-periode, #unePeriode");
+      const report = document.querySelector("#encart-moyennes table");
+      const owner = reportOwner(report);
+      if (owner) this._reports.set(owner, { context: getSimulationPrefix(), data: this._averageTableAnalysis(report) });
 
-  /**
-   * Réagit à un changement de paramètre : met à jour le cache interne, l'attribut HTML,
-   * et active/désactive les tooltips Tippy si nécessaire.
-   * @param {string} paramId - Identifiant du paramètre modifié.
-   * @param {*} newValue - Nouvelle valeur.
-   */
+      const container = document.querySelector(this._containerSelector);
+      if (!container) return;
+      this._restore(container);
+      const table = container.querySelector("table");
+      const header = table?.tHead?.rows[0];
+      if (!header?.querySelector(".discipline") || !header.querySelector(".notes") || !table.tBodies[0]) return;
+      this._table = table;
+      const cached = this._reports.get(reportOwner(container));
+      this._calculator(container, cached && cached.context === getSimulationPrefix() ? cached.data : undefined);
+    } catch (error) {
+      log.error("NOTETABLE", `Erreur lors du recalcul : ${error}`);
+    } finally {
+      this._observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  },
+
+  /** Conserver les nœuds natifs et leurs événements, notamment l'ouverture du détail. */
+  _restore(container) {
+    container.querySelectorAll(".cd-edit-note-wrapper").forEach((wrapper) => {
+      const button = wrapper.querySelector(":scope > button:not(.cd-edit-note-btn, .cd-reset-note-btn)");
+      if (button) wrapper.replaceWith(button);
+      else wrapper.remove();
+    });
+    container.querySelectorAll(
+      ".cd-injected, .cd-custom-subject-row, .cd-custom-note-wrapper, .cd-add-note-btn, .cd-clear-notes-btn, .cd-global-clear-wrapper, .cd-bac-calculator-btn"
+    ).forEach((node) => node.remove());
+    container.querySelector("table.newTable")?.classList.remove("newTable");
+  },
+
   onParamChange(paramId, newValue) {
     this._params[paramId] = newValue;
     document.documentElement.setAttribute(paramId, newValue);
-    log.debug("NOTETABLE", `${paramId} → ${newValue}`);
-
-    if (paramId === "customNotesEnabled") {
-      const tableParent = document.getElementById("encart-notes");
-      if (tableParent) {
-        tableParent.dataset.averageCalculator = "";
-        this._calculator(tableParent, this._averageTableAnalysis(this._averageTable));
-        tableParent.dataset.averageCalculator = "true";
-      }
-      log.info("NOTETABLE", `Notes custom ${newValue === true ? "activées" : "désactivées"}`);
+    if (paramId === "AveragesInfluenceTooltips") this._syncTooltips();
+    else if (paramId !== "AveragesColorIndicator") {
+      if (paramId === "customNotesEnabled" && !newValue) document.querySelector(".cd-modal-overlay")?.remove();
+      this._refresh();
     }
+  },
 
-    if (paramId === "bacCalculator") {
-      const tableParent = document.getElementById("encart-notes");
-      if (tableParent) {
-        tableParent.dataset.averageCalculator = "";
-        this._calculator(tableParent, this._averageTableAnalysis(this._averageTable));
-        tableParent.dataset.averageCalculator = "true";
-      }
-    }
-
-    if (paramId === "AveragesInfluenceTooltips") {
-      window.postMessage(newValue === "none" ? "tippy-noteEvent-disable" : "tippy-noteEvent-enable", "*");
-    }
+  _syncTooltips() {
+    const enabled = this._observer && this._params.AveragesInfluenceTooltips !== "none";
+    window.postMessage(enabled ? "tippy-noteEvent-enable" : "tippy-noteEvent-disable", "*");
   },
 
   /* ─── CSS injection ─────────────────────────────────── */
@@ -286,12 +248,13 @@ var noteTableModule = {
    * _tippyState est positionné à true immédiatement (optimiste) et corrigé à false sur erreur.
    */
   _injectTippy() {
+    if (this._tippyState) return;
     try {
       const tippyScript = document.createElement("script");
       tippyScript.src = browser.runtime.getURL("/scripts/tippy.js");
       this._tippyState = true;
       tippyScript.onload = () => {
-        log.debug("NOTETABLE", "tippy.js chargé avec succès");
+        this._syncTooltips();
       };
       tippyScript.onerror = () => {
         this._tippyState = false;
@@ -305,236 +268,133 @@ var noteTableModule = {
     }
   },
 
-  /* ─── averageTableAnalysis ──────────────────────────── */
-
-  /**
-   * Analyse le tableau du relevé de moyennes (cloné, hors DOM) pour extraire
-   * les moyennes élève et classe par matière.
-   * Utilise textContent (et non innerText) pour compatibilité avec les nœuds détachés.
-   * @param {HTMLTableElement|false} averageTable - Clone du tableau relevé, ou false si absent.
-   * @returns {Object.<string, {average: number, classAverage: number|false}>|false}
-   */
-  _averageTableAnalysis(averageTable) {
-    if (!averageTable) return false;
-    log.debug("NOTETABLE", "Analyse averageTable");
-
-    const lines = {};
-    try {
-      for (const line of averageTable.tBodies[0].rows) {
-        const labelEl = line.querySelector(".libellediscipline");
-        if (!labelEl || !labelEl.textContent?.trim()) continue;
-
-        const parse = (el) => {
-          try {
-            const v = parseFloat(el.textContent.replace(",", "."));
-            if (isNaN(v)) return false;
-            return v;
-          } catch {
-            return false;
-          }
-        };
-
-        const average = line.querySelector(".moyenneeleve") ? parse(line.querySelector(".moyenneeleve")) : false;
-        const classAverage = line.querySelector(".moyenneclasse") ? parse(line.querySelector(".moyenneclasse")) : false;
-        if (!average) continue;
-
-        lines[labelEl.textContent.trim()] = { average, classAverage };
-      }
-    } catch (err) {
-      log.warn("NOTETABLE", `Erreur analyse averageTable : ${err}`);
-      return false;
-    }
-
-    const count = Object.keys(lines).length;
-    if (count) log.debug("NOTETABLE", `averageTable : ${count} matière(s) extraite(s)`);
-    else log.warn("NOTETABLE", "averageTable analysé mais aucune matière extraite");
-    return count ? lines : false;
+  /** Nombres affichés au format français, à l'exclusion des appréciations et statuts. */
+  _number(text) {
+    const raw = String(text ?? "").trim().replace(",", ".");
+    return /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
   },
 
-  /* ─── Calculator ────────────────────────────────────── */
+  // ÉcoleDirecte laisse la cellule vide pour un coefficient nul. Une colonne
+  // complètement absente signifie en revanche que le coefficient est inconnu.
+  _subjectCoef(cell) {
+    if (cell && !cell.textContent.trim() && cell.closest("ed-une-periode, .encart-notes")) return 0;
+    return this._number(cell?.textContent);
+  },
 
-  /**
-   * Calcule et affiche les moyennes par matière et la moyenne générale dans le tableau des notes.
-   * Injecte les colonnes manquantes, les notes custom, les boutons de modification et les tooltips.
-   * @param {HTMLElement} tableParent - Élément #encart-notes contenant le tableau.
-   * @param {Object.<string, {average: number, classAverage: number|false}>|false} averageTableInfos - Infos du relevé.
-   */
+  /** Les deux vues partagent la hiérarchie des matières, mais pas les colonnes.
+   * Identifier par exemple « Anglais / Oral » séparément de « Espagnol / Oral ». */
+  _subjects(table) {
+    const subjects = [];
+    const occurrences = new Map();
+    let master = null;
+    for (const row of table.tBodies[0]?.rows ?? []) {
+      if (row.classList.contains("groupematiere")) continue;
+      const name = row.querySelector(".nommatiere, .libellediscipline")?.textContent.trim();
+      if (!name) continue;
+      const parent = row.classList.contains("secondary") ? master : null;
+      const title = parent ? `${parent.title} / ${name}` : name;
+      const occurrence = (occurrences.get(title) || 0) + 1;
+      occurrences.set(title, occurrence);
+      const key = occurrence === 1 ? title : `${title} (${occurrence})`;
+      const subject = { row, title: key, key, parent, grades: [] };
+      if (!parent) master = row.classList.contains("master") ? subject : null;
+      subjects.push(subject);
+    }
+    return subjects;
+  },
+
+  _averageTableAnalysis(table) {
+    const lines = Object.create(null);
+    for (const { row, key } of this._subjects(table)) {
+      // Min et max portent aussi la classe « moyenneclasse » dans le nouveau relevé.
+      const classCell = row.querySelector('.moyenneclasse[headers~="colClasseMoy"], .moyenneclasse:not([headers])');
+      lines[key] = {
+        average: this._number(row.querySelector(".moyenneeleve")?.textContent),
+        classAverage: this._number(classCell?.textContent),
+        coef: this._subjectCoef(row.querySelector("td.coef")),
+      };
+    }
+    return lines;
+  },
+
+  /** Le lecteur d'écran répète la note hors de .valeur, ne pas la compter deux fois. */
+  _readNote(button) {
+    const value = button.querySelector(":scope > .valeur");
+    if (!value) return null;
+    // Les notes entre parenthèses sont signalées non significatives par ÉcoleDirecte.
+    if ([...button.children].some((child) => child.textContent.trim() === "(")) return null;
+    const text = [...value.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    const note = this._number(text?.textContent);
+    const scale = value.querySelector(".quotien, sub");
+    const weight = value.querySelector(".coef, sup");
+    const sur = scale ? this._number(scale.textContent.replace("/", "")) : 20;
+    const coef = weight ? this._number(weight.textContent.replace(/[()]/g, "")) : 1;
+    return Number.isFinite(note) && sur > 0 && coef > 0 ? { note, sur, coef } : null;
+  },
+
+  _noteValue({ note, sur, coef }) {
+    const value = document.createElement("span");
+    value.className = "valeur cd-injected";
+    value.textContent = String(note).replace(".", ",");
+    if (sur !== 20) {
+      const scale = document.createElement("sub");
+      scale.className = "quotien";
+      scale.textContent = "/" + String(sur).replace(".", ",");
+      value.appendChild(scale);
+    }
+    if (coef !== 1) {
+      const weight = document.createElement("sup");
+      weight.className = "coef";
+      weight.textContent = "(" + String(coef).replace(".", ",") + ")";
+      value.appendChild(weight);
+    }
+    return value;
+  },
+
+  /** Les colonnes coefficient et moyenne sont optionnelles selon l'établissement. */
+  _prepareColumns(table, report, subjects) {
+    const header = table.tHead.rows[0];
+    const ensureColumn = (name, label, after) => {
+      const existing = header.querySelector("." + name);
+      if (existing) return existing;
+      const th = document.createElement("th");
+      th.className = name + " cd-injected";
+      th.scope = "col";
+      th.textContent = label;
+      after.after(th);
+      for (const { row, key } of subjects) {
+        const cell = row.insertCell(th.cellIndex);
+        cell.className = name + " cd-injected";
+        const coef = report?.[key]?.coef;
+        if (name === "coef") cell.textContent = Number.isFinite(coef) ? String(coef).replace(".", ",") : "1";
+        if (name === "moyenneclasse" && Number.isFinite(report?.[key]?.classAverage)) {
+          cell.textContent = hundredthRound(report[key].classAverage);
+        }
+      }
+      return th;
+    };
+
+    let previous = header.querySelector(".discipline");
+    if (this._params.AveragesPerSubjectDisplay) previous = ensureColumn("coef", "Coef.", previous);
+    if (this._params.ClassAveragesDisplay && Object.values(report ?? {}).some((item) => Number.isFinite(item.classAverage))) {
+      previous = ensureColumn("moyenneclasse", "Classe", previous);
+    }
+    if (this._params.AveragesPerSubjectDisplay) ensureColumn("relevemoyenne", "Moyennes", previous);
+    const columns = {};
+    for (const name of ["discipline", "coef", "moyenneclasse", "relevemoyenne", "notes"]) {
+      columns[name] = header.querySelector("." + name)?.cellIndex;
+    }
+    return columns;
+  },
+
   _calculator(tableParent, averageTableInfos) {
-    log.debug("NOTETABLE", "Calculator démarré");
     const p = this._params;
     const cdCustomNotesEnabled = p.customNotesEnabled !== false;
-    const cdIncludeCustomData = cdCustomNotesEnabled;
-
-    // En mode désactivé, repartir du tableau natif mémorisé garantit qu'aucune
-    // colonne, ligne, valeur ou classe ajoutée par le mode custom ne survive.
-    if (!cdCustomNotesEnabled && this._originalTableParent === tableParent && this._originalGradeTable) {
-      const currentGradeTable = tableParent.querySelector("table");
-      if (currentGradeTable) currentGradeTable.replaceWith(this._originalGradeTable.cloneNode(true));
-      log.debug("NOTETABLE", "Tableau natif restauré avant le recalcul sans custom");
-    }
-
-    // Nettoie les contrôles ajoutés lors d'un calcul précédent. Cela permet à
-    // l'option globale d'être appliquée immédiatement sans recharger la page.
-    tableParent.querySelectorAll(".cd-custom-note-wrapper, .cd-add-note-btn, .cd-clear-notes-btn, .cd-global-clear-wrapper").forEach((el) => el.remove());
-    tableParent.querySelectorAll(".cd-edit-note-wrapper").forEach((wrapper) => {
-      const btn = wrapper.querySelector(":scope > button");
-      if (!btn) {
-        wrapper.remove();
-        return;
-      }
-
-      if (!cdCustomNotesEnabled) {
-        const value = btn.querySelector(":scope > span.valeur");
-        if (value) {
-          const textNode = [...value.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
-          if (textNode) textNode.nodeValue = btn.dataset.cdOrigNote || textNode.nodeValue;
-          const quotient = value.querySelector(".quotien");
-          if (btn.dataset.cdOrigSur && btn.dataset.cdOrigSur !== "20") {
-            if (quotient) quotient.textContent = "/" + btn.dataset.cdOrigSur;
-          } else quotient?.remove();
-          const coef = value.querySelector(".coef");
-          if (btn.dataset.cdOrigCoef && btn.dataset.cdOrigCoef !== "1") {
-            if (coef) coef.textContent = "(" + btn.dataset.cdOrigCoef + ")";
-          } else coef?.remove();
-        }
-      }
-      wrapper.replaceWith(btn);
-    });
-    tableParent.querySelectorAll("tr.cd-custom-subject-row").forEach((row) => row.remove());
-    tableParent.querySelectorAll("[data-cd-has-custom-notes]").forEach((line) => line.removeAttribute("data-cd-has-custom-notes"));
-
-    if (!cdCustomNotesEnabled) {
-      log.debug("NOTETABLE", "Mode custom désactivé — recalcul exclusivement avec les données officielles");
-    }
-
-    function refreshNotes() {
-      tableParent.dataset.averageCalculator = "";
-      try {
-        noteTableModule._calculator(tableParent, noteTableModule._averageTableAnalysis(noteTableModule._averageTable));
-      } catch (err) {
-        log.error("NOTETABLE", `Erreur lors du recalcul : ${err}`);
-      }
-      tableParent.dataset.averageCalculator = "true";
-    }
-
-    let effectiveClassAveragesDisplay = p["ClassAveragesDisplay"];
-    if (averageTableInfos) {
-      const classAverages = Object.values(averageTableInfos).map((i) => i.classAverage);
-      if (classAverages.every((a) => !a)) {
-        effectiveClassAveragesDisplay = false;
-        log.debug("NOTETABLE", "ClassAverages désactivé — aucune moyenne de classe disponible");
-      }
-    }
-
-    if (!tableParent.querySelector("table")) {
-      log.warn("NOTETABLE", "Table introuvable");
-      return;
-    }
+    const refreshNotes = () => this._refresh();
     const gradeTable = tableParent.querySelector("table");
     gradeTable.classList.add("newTable");
-
-    try {
-      tableParent.querySelector("p").innerHTML = "<b>Moyennes calculées par l'extension : " + browser.runtime.getManifest().name + "</b>";
-    } catch {
-      /* non-critique */
-    }
-
-    let averageDiv;
-    if (p["generalAverageDisplay"]) {
-      try {
-        const old = document.querySelector("table").querySelector("tr > td.moyennegenerale-valeur")?.parentNode;
-        if (old) old.remove();
-      } catch {
-        /* non-critique */
-      }
-      try {
-        document.getElementById("averageDiv")?.parentNode?.remove();
-      } catch {
-        /* non-critique */
-      }
-
-      const footerRow = gradeTable.createTFoot().insertRow(0);
-      footerRow.classList.add("ng-star-inserted");
-      averageDiv = footerRow.insertCell(0);
-      averageDiv.colSpan = gradeTable.tHead.rows[0].cells.length;
-      averageDiv.classList.add("moyennegenerale-valeur", "averageDisplay");
-      averageDiv.id = "averageDiv";
-      averageDiv.innerText = "Erreur";
-    }
-
-    /* ── Table configuration ── */
-    const tableConfig = {
-      discipline: [false, undefined],
-      coef: [false, undefined],
-      moyenneclasse: [false, undefined],
-      relevemoyenne: [false, undefined],
-      notes: [false, undefined],
-    };
-
-    const getIndex = () => {
-      [...gradeTable.tHead.rows[0].cells].forEach((cell, idx) => {
-        if (cell.classList.contains("discipline")) {
-          tableConfig.discipline[0] = idx;
-          if (tableConfig.discipline[1] === undefined) tableConfig.discipline[1] = true;
-        }
-        if (cell.classList.contains("coef")) {
-          tableConfig.coef[0] = idx;
-          if (tableConfig.coef[1] === undefined) tableConfig.coef[1] = true;
-        }
-        if (cell.classList.contains("moyenneclasse")) {
-          tableConfig.moyenneclasse[0] = idx;
-          if (tableConfig.moyenneclasse[1] === undefined) tableConfig.moyenneclasse[1] = true;
-        }
-        if (cell.classList.contains("relevemoyenne")) {
-          tableConfig.relevemoyenne[0] = idx;
-          if (tableConfig.relevemoyenne[1] === undefined) tableConfig.relevemoyenne[1] = true;
-        }
-        if (cell.classList.contains("notes")) {
-          tableConfig.notes[0] = idx;
-          if (tableConfig.notes[1] === undefined) tableConfig.notes[1] = true;
-        }
-      });
-    };
-    getIndex();
-
-    if (tableConfig.coef[1] === undefined && p["AveragesPerSubjectDisplay"]) {
-      const th = gradeTable.tHead.rows[0].insertCell(tableConfig.discipline[0] + 1);
-      th.outerHTML = `<th class="coef ng-star-inserted">Coef.</th>`;
-      if (p["generalAverageDisplay"] && averageDiv) averageDiv.colSpan += 1;
-      tableConfig.coef[1] = false;
-      getIndex();
-    }
-
-    if (tableConfig.moyenneclasse[1] === undefined && effectiveClassAveragesDisplay && averageTableInfos) {
-      const th = gradeTable.tHead.rows[0].insertCell(tableConfig.coef[0] + 1);
-      th.outerHTML = `<th class="moyenneclasse ng-star-inserted">Classe</th>`;
-      if (p["generalAverageDisplay"] && averageDiv) averageDiv.colSpan += 1;
-      tableConfig.moyenneclasse[1] = false;
-      getIndex();
-    }
-
-    if (tableConfig.relevemoyenne[1] === undefined && p["AveragesPerSubjectDisplay"]) {
-      const insertAfter = effectiveClassAveragesDisplay && averageTableInfos ? tableConfig.moyenneclasse[0] : tableConfig.coef[0];
-      const th = gradeTable.tHead.rows[0].insertCell(insertAfter + 1);
-      th.outerHTML = `<th class="relevemoyenne ng-star-inserted">Moyennes</th>`;
-      if (p["generalAverageDisplay"] && averageDiv) averageDiv.colSpan += 1;
-      tableConfig.relevemoyenne[1] = false;
-      getIndex();
-    }
-
-    for (const item in tableConfig) {
-      if (tableConfig[item][0] === false) tableConfig[item] = false;
-    }
-
-    if (!tableConfig["notes"] || tableConfig["notes"][0] === false) {
-      if (p["generalAverageDisplay"] && averageDiv) averageDiv.innerText = "Colonne des notes introuvable";
-      log.warn("NOTETABLE", "Colonne notes introuvable");
-      return;
-    }
-
-    /* ── Global action buttons ── */
-    tableParent.querySelector(".cd-global-clear-wrapper")?.remove();
-    tableParent.querySelector(".cd-bac-calculator-btn")?.remove();
+    const subjects = this._subjects(gradeTable);
+    const columns = this._prepareColumns(gradeTable, averageTableInfos, subjects);
 
     if (p["bacCalculator"] !== false) {
       const calculatorButton = document.createElement("button");
@@ -564,11 +424,11 @@ var noteTableModule = {
     cdAddSubjectBtn.className = "cd-add-subject-btn";
     cdAddSubjectBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="pointer-events:none"><line x1="5" y1="1" x2="5" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Nouvelle matière custom';
     cdAddSubjectBtn.addEventListener("click", () => {
-      openAddSubjectModal(refreshNotes);
+      openAddSubjectModal(subjects, refreshNotes);
     });
     if (cdCustomNotesEnabled) cdWrapper.appendChild(cdAddSubjectBtn);
 
-    const cdAllKeys = cdCustomNotesEnabled ? Object.keys(localStorage).filter((k) => k.startsWith("customNotes_")) : [];
+    const cdAllKeys = cdCustomNotesEnabled ? getSimulationKeys("customNotes_") : [];
     const cdTotalCount = cdAllKeys.reduce((sum, k) => {
       try {
         return sum + JSON.parse(localStorage.getItem(k) || "[]").length;
@@ -597,7 +457,7 @@ var noteTableModule = {
       cdWrapper.appendChild(cdGlobalClearBtn);
     }
 
-    const cdModAllKeys = cdCustomNotesEnabled ? Object.keys(localStorage).filter((k) => k.startsWith("modifiedNotes_")) : [];
+    const cdModAllKeys = cdCustomNotesEnabled ? getSimulationKeys("modifiedNotes_") : [];
     const cdTotalMods = cdModAllKeys.reduce((sum, k) => {
       try {
         return sum + Object.keys(JSON.parse(localStorage.getItem(k) || "{}")).length;
@@ -628,11 +488,7 @@ var noteTableModule = {
       const totalCols = gradeTable.tHead.rows[0].cells.length;
       for (let i = 0; i < totalCols; i++) tr.insertCell(i).className = "ng-star-inserted";
 
-      const disCol = tableConfig.discipline[0];
-      const coefCol = tableConfig.coef ? tableConfig.coef[0] : false;
-      const notesCol = tableConfig.notes ? tableConfig.notes[0] : false;
-      const avgCol = tableConfig.relevemoyenne ? tableConfig.relevemoyenne[0] : false;
-      const classAvgCol = tableConfig.moyenneclasse ? tableConfig.moyenneclasse[0] : false;
+      const { discipline: disCol, coef: coefCol, notes: notesCol, relevemoyenne: avgCol, moyenneclasse: classAvgCol } = columns;
 
       tr.cells[disCol].classList.add("discipline");
       const nameSpan = document.createElement("span");
@@ -657,451 +513,219 @@ var noteTableModule = {
           const idx = subs.findIndex((s) => s.name === capturedName);
           if (idx !== -1) subs.splice(idx, 1);
           saveCustomSubjects(subs);
-          localStorage.removeItem("customNotes_" + capturedName);
+          removeCustomNotes(capturedName);
           refreshNotes();
         });
       });
       tr.cells[disCol].appendChild(csDelBtn);
 
-      if (coefCol !== false) {
+      if (coefCol !== undefined) {
         tr.cells[coefCol].classList.add("coef");
         const coefSpan = document.createElement("span");
         coefSpan.className = "ng-star-inserted";
         coefSpan.textContent = String(subject.coef);
         tr.cells[coefCol].appendChild(coefSpan);
       }
-      if (notesCol !== false) tr.cells[notesCol].classList.add("notes");
-      if (avgCol !== false) tr.cells[avgCol].classList.add("relevemoyenne");
-      if (classAvgCol !== false) tr.cells[classAvgCol].classList.add("moyenneclasse");
+      if (notesCol !== undefined) tr.cells[notesCol].classList.add("notes");
+      if (avgCol !== undefined) tr.cells[avgCol].classList.add("relevemoyenne");
+      if (classAvgCol !== undefined) tr.cells[classAvgCol].classList.add("moyenneclasse");
 
       gradeTable.tBodies[0].appendChild(tr);
+      subjects.push({ row: tr, title: subject.name, key: subject.name, coef: subject.coef, grades: [] });
     });
 
-    /* ── Line-by-line analysis ── */
-    const linesGradesAndCoef = [];
-    const lines = [];
-    let masterLineProperties;
+    for (const subject of subjects) {
+      const { row, key } = subject;
+      const cell = row.cells[columns.notes];
+      if (!cell) continue;
+      const info = averageTableInfos?.[key];
+      subject.averageCell = row.cells[columns.relevemoyenne];
+      const nativeAverage = this._number(subject.averageCell?.textContent);
+      const coef = this._subjectCoef(row.cells[columns.coef]);
+      subject.official = Number.isFinite(nativeAverage) ? nativeAverage : info?.average;
+      subject.coef ??= Number.isFinite(coef) ? coef : Number.isFinite(info?.coef) ? info.coef : 1;
 
-    for (const line of gradeTable.tBodies[0].rows) {
-      if (line.querySelector("td.moyennegenerale-valeur")) continue;
-
-      const lineTitle = line.cells[tableConfig.discipline[0]]?.querySelector(".nommatiere")?.innerText || false;
-
-      if (tableConfig.coef && tableConfig.coef[1] === false && p["AveragesPerSubjectDisplay"] && !line.classList.contains("cd-custom-subject-row")) {
-        const cell = line.insertCell(tableConfig.coef[0]);
-        cell.innerHTML = `<span class="ng-star-inserted">1</span>`;
-        cell.classList.add("coef", "ng-star-inserted");
-      }
-
-      if (tableConfig.moyenneclasse && tableConfig.moyenneclasse[1] === false && effectiveClassAveragesDisplay && averageTableInfos && !line.classList.contains("cd-custom-subject-row")) {
-        const cell = line.insertCell(tableConfig.moyenneclasse[0]);
-        cell.classList.add("moyenneclasse", "ng-star-inserted");
-        const mSpan = document.createElement("span");
-        mSpan.classList.add("ng-star-inserted");
-        cell.appendChild(mSpan);
-        if (averageTableInfos[lineTitle]?.classAverage) {
-          mSpan.innerHTML = hundredthRound(averageTableInfos[lineTitle].classAverage);
-        }
-      }
-
-      if (tableConfig.relevemoyenne && tableConfig.relevemoyenne[1] === false && p["AveragesPerSubjectDisplay"] && !line.classList.contains("cd-custom-subject-row")) {
-        const cell = line.insertCell(tableConfig.relevemoyenne[0]);
-        cell.classList.add("relevemoyenne", "ng-star-inserted");
-      }
-
-      /* ── Inject edit controls & custom notes ── */
-      if (cdCustomNotesEnabled && lineTitle && tableConfig.notes[0] !== false) {
-        const cdNotesCell = line.cells[tableConfig.notes[0]];
-        const cdSubjectName = lineTitle;
-        if (cdNotesCell) {
-          cdNotesCell.querySelectorAll(".cd-custom-note-wrapper, .cd-add-note-btn, .cd-clear-notes-btn").forEach((el) => el.remove());
-          cdNotesCell.querySelectorAll(".cd-edit-note-wrapper").forEach((wrapper) => {
-            const btn = wrapper.querySelector(":scope > button");
-            if (btn) wrapper.replaceWith(btn);
-            else wrapper.remove();
-          });
-
-          const cdMods = getModifiedNotes(cdSubjectName);
-          [...cdNotesCell.querySelectorAll("button")].forEach((btn, cdEdIdx) => {
-            const valeurSpan = btn.querySelector(":scope > span.valeur");
-            if (!valeurSpan) return;
-
-            if (btn.dataset.cdOrigNote === undefined) {
-              let origTextNode = null;
-              for (const node of valeurSpan.childNodes) {
-                if (node.nodeType === Node.TEXT_NODE) {
-                  origTextNode = node;
-                  break;
-                }
-              }
-              btn.dataset.cdOrigNote = origTextNode ? origTextNode.nodeValue.trim() : "";
-              btn.dataset.cdOrigSur = valeurSpan.querySelector(".quotien") ? valeurSpan.querySelector(".quotien").textContent.replace("/", "") : "20";
-              btn.dataset.cdOrigCoef = valeurSpan.querySelector(".coef") ? valeurSpan.querySelector(".coef").textContent.replace("(", "").replace(")", "") : "1";
-            }
-
-            let textNode = null;
-            for (const node of valeurSpan.childNodes) {
-              if (node.nodeType === Node.TEXT_NODE) {
-                textNode = node;
-                break;
-              }
-            }
-            if (textNode) textNode.nodeValue = btn.dataset.cdOrigNote;
-            else valeurSpan.prepend(document.createTextNode(btn.dataset.cdOrigNote));
-
-            let qEl = valeurSpan.querySelector(".quotien");
-            if (btn.dataset.cdOrigSur !== "20") {
-              if (!qEl) {
-                qEl = document.createElement("span");
-                qEl.className = "quotien ng-star-inserted";
-                valeurSpan.appendChild(qEl);
-              }
-              qEl.textContent = "/" + btn.dataset.cdOrigSur;
-            } else if (qEl) {
-              qEl.remove();
-            }
-
-            let cEl = valeurSpan.querySelector(".coef");
-            if (btn.dataset.cdOrigCoef !== "1") {
-              if (!cEl) {
-                cEl = document.createElement("span");
-                cEl.className = "coef ng-star-inserted";
-                valeurSpan.appendChild(cEl);
-              }
-              cEl.textContent = "(" + btn.dataset.cdOrigCoef + ")";
-            } else if (cEl) {
-              cEl.remove();
-            }
-
-            const mod = cdMods[cdEdIdx];
-            if (cdIncludeCustomData && mod) {
-              let tn = null;
-              for (const node of valeurSpan.childNodes) {
-                if (node.nodeType === Node.TEXT_NODE) {
-                  tn = node;
-                  break;
-                }
-              }
-              if (tn) tn.nodeValue = String(mod.note).replace(".", ",");
-              else valeurSpan.prepend(document.createTextNode(String(mod.note).replace(".", ",")));
-
-              let qEl2 = valeurSpan.querySelector(".quotien");
-              if (mod.sur !== 20) {
-                if (!qEl2) {
-                  qEl2 = document.createElement("span");
-                  qEl2.className = "quotien ng-star-inserted";
-                  valeurSpan.appendChild(qEl2);
-                }
-                qEl2.textContent = "/" + mod.sur;
-              } else if (qEl2) {
-                qEl2.remove();
-              }
-
-              let cEl2 = valeurSpan.querySelector(".coef");
-              if (mod.coef !== 1) {
-                if (!cEl2) {
-                  cEl2 = document.createElement("span");
-                  cEl2.className = "coef ng-star-inserted";
-                  valeurSpan.appendChild(cEl2);
-                }
-                cEl2.textContent = "(" + mod.coef + ")";
-              } else if (cEl2) {
-                cEl2.remove();
-              }
-            }
-
-            const edWrapper = document.createElement("span");
-            edWrapper.className = "cd-edit-note-wrapper" + (mod ? " cd-note-modified" : "");
-            btn.parentNode.insertBefore(edWrapper, btn);
-            edWrapper.appendChild(btn);
-
-            const origNote = parseFloat(btn.dataset.cdOrigNote.replace(",", ".")) || 0;
-            const origSur = parseFloat(btn.dataset.cdOrigSur) || 20;
-            const origCoef = parseFloat(btn.dataset.cdOrigCoef) || 1;
-            const capturedEdIdx = cdEdIdx;
-
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "cd-edit-note-btn";
-            editBtn.title = "Modifier cette note";
-            editBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
-            editBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              openEditNoteModal(cdSubjectName, capturedEdIdx, origNote, origSur, origCoef, refreshNotes);
-            });
-            edWrapper.appendChild(editBtn);
-
-            if (mod) {
-              const resetBtn = document.createElement("button");
-              resetBtn.type = "button";
-              resetBtn.className = "cd-reset-note-btn";
-              resetBtn.title = "Rétablir la note originale";
-              resetBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>';
-              resetBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const m = getModifiedNotes(cdSubjectName);
-                delete m[capturedEdIdx];
-                saveModifiedNotes(cdSubjectName, m);
-                refreshNotes();
-              });
-              edWrapper.appendChild(resetBtn);
-            }
-          });
-
-          getCustomNotes(cdSubjectName).forEach((cn, cdIndex) => {
-            const wrapper = document.createElement("span");
-            wrapper.className = "cd-custom-note-wrapper";
-            const noteBtn = document.createElement("button");
-            noteBtn.type = "button";
-            noteBtn.className = "cd-custom-note-btn";
-            const valeurSpan = document.createElement("span");
-            valeurSpan.className = "valeur ng-star-inserted";
-            valeurSpan.appendChild(document.createTextNode(String(cn.note).replace(".", ",")));
-            if (cn.sur !== 20) {
-              const q = document.createElement("span");
-              q.className = "quotien ng-star-inserted";
-              q.appendChild(document.createTextNode("/" + cn.sur));
-              valeurSpan.appendChild(q);
-            }
-            if (cn.coef !== 1) {
-              const c = document.createElement("span");
-              c.className = "coef ng-star-inserted";
-              c.appendChild(document.createTextNode("(" + cn.coef + ")"));
-              valeurSpan.appendChild(c);
-            }
-            noteBtn.appendChild(valeurSpan);
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "cd-custom-note-delete";
-            delBtn.title = "Supprimer cette note custom";
-            delBtn.innerHTML = '<svg width="7" height="7" viewBox="0 0 7 7" fill="none" style="pointer-events:none"><line x1="1" y1="1" x2="6" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="1" x2="1" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-            delBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              const arr = getCustomNotes(cdSubjectName);
-              arr.splice(cdIndex, 1);
-              saveCustomNotes(cdSubjectName, arr);
-              refreshNotes();
-            });
-            wrapper.appendChild(noteBtn);
-            wrapper.appendChild(delBtn);
-            cdNotesCell.appendChild(wrapper);
-          });
-
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "cd-add-note-btn";
-          addBtn.title = "Ajouter une note custom";
-          addBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="pointer-events:none"><line x1="5" y1="1" x2="5" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
-          addBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openCustomNoteModal(cdSubjectName, refreshNotes);
-          });
-          cdNotesCell.appendChild(addBtn);
-
-          const cdExistingNotes = getCustomNotes(cdSubjectName);
-          if (cdExistingNotes.length > 0) {
-            const clearBtn = document.createElement("button");
-            clearBtn.type = "button";
-            clearBtn.className = "cd-clear-notes-btn";
-            clearBtn.title = "Supprimer toutes les notes custom";
-            clearBtn.innerHTML = '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" style="pointer-events:none"><line x1="1.5" y1="1.5" x2="7.5" y2="7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="7.5" y1="1.5" x2="1.5" y2="7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-            clearBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              openClearNotesModal(cdSubjectName, cdExistingNotes.length, refreshNotes);
-            });
-            cdNotesCell.appendChild(clearBtn);
-          }
-
-          const hasCustom = cdIncludeCustomData && getCustomNotes(cdSubjectName).length > 0;
-          const hasMods = cdIncludeCustomData && Object.keys(getModifiedNotes(cdSubjectName)).length > 0;
-          line.dataset.cdHasCustomNotes = hasCustom || hasMods ? "1" : "";
-        }
-      }
-
-      /* ── Line properties ── */
-      const lineProperties = {
-        this: line,
-        title: lineTitle,
-        HasNotes: line.cells[tableConfig.notes[0]].childNodes.length > 1,
-        IsMaster: line.classList.contains("master"),
-        IsSecondary: line.classList.contains("secondary"),
-        IsSecondaryButNotlast: line.classList.contains("secondarynotlast"),
-        notes: [],
-        average: false,
-        averageSpan: false,
-        coef: false,
-        GradesAndCoef: [],
+      const mods = cdCustomNotesEnabled ? getModifiedNotes(key) : {};
+      const occurrences = new Map();
+      const addGrade = ({ note, sur, coef }) => {
+        if (Number.isFinite(note) && sur > 0 && coef > 0) subject.grades.push([note * 20 / sur, coef]);
       };
+      [...cell.querySelectorAll("button")].forEach((button) => {
+        const original = this._readNote(button);
+        if (!original) return;
+        // Une nouvelle évaluation peut être insérée avant une note modifiée.
+        // Seuls le titre et les valeurs d'origine affichés servent à la retrouver.
+        const identity = JSON.stringify([button.title, original.note, original.sur, original.coef]);
+        const occurrence = (occurrences.get(identity) || 0) + 1;
+        occurrences.set(identity, occurrence);
+        const noteKey = simulationId(identity) + ":" + occurrence;
+        const mod = mods[noteKey];
+        addGrade(mod || original);
+        if (mod) subject.simulated = true;
+        if (cdCustomNotesEnabled) this._installEditControls(button, key, noteKey, original, mod, refreshNotes);
+      });
 
-      if (!(lineProperties.HasNotes || lineProperties.IsMaster || lineProperties.IsSecondary)) continue;
-
-      /* ── Average display span ── */
-      let averageSpan = false;
-      if (tableConfig.relevemoyenne) {
-        const avgCol = tableConfig.relevemoyenne[0];
-        averageSpan = line.cells[avgCol]?.querySelector("span");
-        if (!averageSpan) {
-          averageSpan = document.createElement("span");
-          averageSpan.classList.add("ng-star-inserted");
-          line.cells[avgCol]?.appendChild(averageSpan);
-        }
-        averageSpan.innerText = "";
-      }
-
-      /* ── Coef ── */
-      lineProperties.coef = 1;
-      if (tableConfig.coef) {
-        const coefSpan = line.cells[tableConfig.coef[0]]?.querySelector("span");
-        if (coefSpan) lineProperties.coef = parseFloat(coefSpan.innerText) || 1;
-      }
-
-      if (lineProperties.IsMaster) {
-        masterLineProperties = lineProperties;
-        masterLineProperties.averageSpan = averageSpan;
-        masterLineProperties.GradesAndCoef = [];
-        continue;
-      }
-
-      lineProperties.averageSpan = averageSpan;
-
-      /* ── Parse notes ── */
-      for (const notesSpan of line.cells[tableConfig.notes[0]].querySelectorAll("button > span:nth-of-type(1).valeur")) {
-        // Les notes custom sont ajoutées depuis le stockage juste après cette
-        // boucle. Ne pas les relire depuis le DOM évite les doublons et rend le
-        // recalcul indépendant des wrappers reconstruits par l'interface.
-        if (notesSpan.closest(".cd-custom-note-wrapper")) continue;
-        let note,
-          coef = 1;
-        try {
-          note = parseFloat(notesSpan.childNodes[0].nodeValue.replace(",", "."));
-          if (isNaN(note)) continue;
-        } catch {
-          continue;
-        }
-
-        if (notesSpan.querySelector(".quotien")) {
-          try {
-            const q = parseFloat(notesSpan.querySelector(".quotien").childNodes[0].nodeValue.replace("/", ""));
-            if (isNaN(q)) continue;
-            note = note * (20 / q);
-          } catch {
-            continue;
-          }
-        }
-
-        if (notesSpan.querySelector(".coef")) {
-          try {
-            coef = parseFloat(notesSpan.querySelector(".coef").childNodes[0].nodeValue.replace("(", "").replace(")", ""));
-            if (isNaN(coef)) coef = 1;
-          } catch {
-            coef = 1;
-          }
-        }
-
-        lineProperties.GradesAndCoef.push([note, coef]);
-        lineProperties.notes.push([note, coef, notesSpan]);
-      }
-
-      if (cdIncludeCustomData && lineTitle) {
-        getCustomNotes(lineTitle).forEach((customNote) => {
-          const note = Number(String(customNote?.note ?? "").replace(",", "."));
-          const sur = Number(String(customNote?.sur ?? "20").replace(",", ".")) || 20;
-          const coef = Number(String(customNote?.coef ?? "1").replace(",", ".")) || 1;
-          if (!Number.isFinite(note) || !Number.isFinite(sur) || sur <= 0 || note < 0) return;
-          lineProperties.GradesAndCoef.push([note * (20 / sur), coef]);
-        });
-      }
-
-      if (!lineProperties.GradesAndCoef.length) {
-        if (lineProperties.IsSecondary && !lineProperties.IsSecondaryButNotlast) {
-          if (masterLineProperties?.GradesAndCoef.length) {
-            masterLineProperties.average = moyennePondere(masterLineProperties.GradesAndCoef);
-            masterLineProperties.GradesAndCoef.push([masterLineProperties.average, masterLineProperties.coef]);
-            if (masterLineProperties.averageSpan) {
-              masterLineProperties.averageSpan.innerText = hundredthRound(masterLineProperties.average);
-              lines.push(masterLineProperties);
-            }
-          }
-        }
-        continue;
-      }
-
-      /* ── Average calculation ── */
-      lineProperties.average = moyennePondere(lineProperties.GradesAndCoef);
-      if (!p["AveragesPerSubjectRecalculation"] && !line.dataset.cdHasCustomNotes && averageTableInfos?.[lineTitle]?.average) {
-        lineProperties.average = averageTableInfos[lineTitle].average;
-      }
-      lines.push(lineProperties);
-
-      if (tableConfig.relevemoyenne && averageSpan) {
-        averageSpan.innerText = hundredthRound(lineProperties.average);
-        if (lineTitle && Number.isFinite(lineProperties.average)) {
-          averageSpan.classList.add("cd-bac-draggable-average");
-          averageSpan.draggable = true;
-          averageSpan.title = "Glisser cette moyenne vers une case du calculateur BAC";
-          averageSpan.setAttribute("aria-label", `Moyenne de ${lineTitle} : ${hundredthRound(lineProperties.average)}. Glisser vers le calculateur BAC`);
-          averageSpan.ondragstart = (event) => {
-            const payload = JSON.stringify({ subject: lineTitle, value: lineProperties.average });
-            event.dataTransfer.effectAllowed = "copy";
-            event.dataTransfer.setData("application/x-customdirecte-average", payload);
-            event.dataTransfer.setData("text/plain", payload);
-            averageSpan.classList.add("cd-bac-dragging-average");
-          };
-          averageSpan.ondragend = () => averageSpan.classList.remove("cd-bac-dragging-average");
-        }
-      }
-
-      if (lineProperties.IsSecondary) {
-        masterLineProperties?.GradesAndCoef.push([lineProperties.average, lineProperties.coef]);
-        if (!lineProperties.IsSecondaryButNotlast && masterLineProperties?.GradesAndCoef.length) {
-          masterLineProperties.average = moyennePondere(masterLineProperties.GradesAndCoef);
-          linesGradesAndCoef.push([masterLineProperties.average, masterLineProperties.coef]);
-          if (masterLineProperties.averageSpan) {
-            masterLineProperties.averageSpan.innerText = hundredthRound(masterLineProperties.average);
-            lines.push(masterLineProperties);
-          }
-        }
-      } else if (lineProperties.HasNotes) {
-        linesGradesAndCoef.push([lineProperties.average, lineProperties.coef]);
+      if (cdCustomNotesEnabled) {
+        const custom = getCustomNotes(key);
+        if (custom.length) subject.simulated = true;
+        custom.forEach(addGrade);
+        const container = cell.querySelector(":scope > .d-flex") || cell;
+        this._installCustomControls(container, key, custom, refreshNotes);
       }
     }
 
-    /* ── Final average ── */
-    const finalAverage = moyennePondere(linesGradesAndCoef);
-    if (isNaN(finalAverage)) {
-      log.warn("NOTETABLE", "Moyenne générale invalide");
-      if (p["generalAverageDisplay"] && averageDiv) averageDiv.innerText = "Notes introuvables";
-      return;
-    }
-
-    if (p["generalAverageDisplay"] && averageDiv) {
-      averageDiv.innerText = "MOYENNE GENERALE : " + hundredthRound(finalAverage);
-    }
-    log.info("NOTETABLE", `Recalcul terminé — ${lines.length} matière(s) analysée(s), moyenne générale : ${hundredthRound(finalAverage)}`);
-
-    if (!this._tippyState) return;
-
-    const linesSommeCoef = lines.reduce((total, item) => (item.IsSecondary ? total : total + item.coef), 0);
-    for (const line of lines) {
-      if (line.IsSecondary) continue;
-      const lineInfluence = (line.coef * (line.average - finalAverage)) / (linesSommeCoef - line.coef);
-      if (line.averageSpan) {
-        let theme = "verybad";
-        if (lineInfluence > -0.2) theme = "bad";
-        if (lineInfluence > -0.07) theme = "neutral";
-        if (lineInfluence > 0.07) theme = "good";
-        if (lineInfluence > 0.2) theme = "verygood";
-        line.averageSpan.parentNode.dataset.tippyTheme = theme;
-        line.averageSpan.parentNode.dataset.tippyContent = `<center><span class="tippyText">Influence sur la moyenne générale :<br></span>` + `<strong>${lineInfluence > 0 ? "+" : ""}${hundredthRound(lineInfluence)}</strong></center>`;
-        line.averageSpan.parentNode.classList.add("notesAdvancedInformation");
-        line.averageSpan.classList.add(`influence-${theme}`, "influence");
+    // Calculer d'abord les sous-matières. Le bloc contribue une seule fois
+    // à la moyenne générale, même si sa dernière sous-matière n'a aucune note.
+    for (const subject of subjects.reverse()) {
+      if (!p.AveragesPerSubjectRecalculation && !subject.simulated && Number.isFinite(subject.official)) {
+        subject.average = subject.official;
+      } else if (subject.grades.length) {
+        subject.average = moyennePondere(subject.grades);
+      }
+      if (!Number.isFinite(subject.average)) continue;
+      if (subject.parent && subject.coef > 0) {
+        subject.parent.grades.push([subject.average, subject.coef]);
+        if (subject.simulated) subject.parent.simulated = true;
+      }
+      if (subject.averageCell && (p.AveragesPerSubjectDisplay || subject.simulated || p.AveragesPerSubjectRecalculation)) {
+        this._displayAverage(subject);
       }
     }
 
-    window.postMessage(p["AveragesInfluenceTooltips"] === "none" ? "tippy-noteEvent-disable" : "tippy-noteEvent-enable", "*");
+    const contributors = subjects.filter((s) => !s.parent && s.coef > 0 && Number.isFinite(s.average));
+    const average = moyennePondere(contributors.map((s) => [s.average, s.coef]));
+    if (p.generalAverageDisplay && (Number.isFinite(average) || !gradeTable.tFoot?.rows.length)) {
+      if (!gradeTable.tFoot) gradeTable.createTFoot().classList.add("cd-injected");
+      const summary = gradeTable.tFoot.insertRow(0);
+      summary.classList.add("cd-injected", "cd-summary");
+      const value = summary.insertCell(0);
+      value.colSpan = gradeTable.tHead.rows[0].cells.length;
+      value.className = "moyennegenerale-valeur averageDisplay";
+      value.id = "averageDiv";
+      value.textContent = Number.isFinite(average) ? "MOYENNE GÉNÉRALE : " + hundredthRound(average) : "Notes introuvables";
+    }
 
-    if (Settings.stored?.development?.parameters?.captureTable === true) {
-      this._captureSnapshot(tableParent);
+    const total = contributors.reduce((sum, subject) => sum + subject.coef, 0);
+    for (const subject of contributors) {
+      const span = subject.averageSpan;
+      if (!span || total <= subject.coef) continue;
+      const influence = (subject.coef * (subject.average - average)) / (total - subject.coef);
+      let theme = "verybad";
+      if (influence > -0.2) theme = "bad";
+      if (influence > -0.07) theme = "neutral";
+      if (influence > 0.07) theme = "good";
+      if (influence > 0.2) theme = "verygood";
+      span.dataset.tippyTheme = theme;
+      span.dataset.tippyContent = `<center><span class="tippyText">Influence sur la moyenne générale :<br></span><strong>${influence > 0 ? "+" : ""}${hundredthRound(influence)}</strong></center>`;
+      span.classList.add("notesAdvancedInformation", `influence-${theme}`, "influence");
+    }
+    if (this._tippyState) this._syncTooltips();
+    if (Settings.stored?.development?.parameters?.captureTable === true) this._captureSnapshot(tableParent);
+  },
+
+  _displayAverage(subject) {
+    const { title, average, averageCell } = subject;
+    const span = document.createElement("span");
+    span.className = "cd-injected cd-average cd-bac-draggable-average";
+    span.textContent = hundredthRound(average);
+    span.draggable = true;
+    span.title = "Glisser cette moyenne vers une case du calculateur BAC";
+    span.setAttribute("aria-label", `Moyenne de ${title} : ${hundredthRound(average)}. Glisser vers le calculateur BAC`);
+    span.ondragstart = (event) => {
+      const payload = JSON.stringify({ subject: title, value: average });
+      event.dataTransfer.effectAllowed = "copy";
+      event.dataTransfer.setData("application/x-customdirecte-average", payload);
+      event.dataTransfer.setData("text/plain", payload);
+      span.classList.add("cd-bac-dragging-average");
+    };
+    span.ondragend = () => span.classList.remove("cd-bac-dragging-average");
+    averageCell.appendChild(span);
+    subject.averageSpan = span;
+  },
+
+  _installEditControls(btn, cdSubjectName, noteKey, original, mod, refreshNotes) {
+    const edWrapper = document.createElement("span");
+    edWrapper.className = "cd-edit-note-wrapper" + (mod ? " cd-note-modified" : "");
+    btn.before(edWrapper);
+    edWrapper.appendChild(btn);
+    if (mod) btn.prepend(this._noteValue(mod));
+    const { note: origNote, sur: origSur, coef: origCoef } = original;
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "cd-edit-note-btn";
+    editBtn.title = "Modifier cette note";
+    editBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEditNoteModal(cdSubjectName, noteKey, origNote, origSur, origCoef, refreshNotes);
+    });
+    edWrapper.appendChild(editBtn);
+
+    if (mod) {
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "cd-reset-note-btn";
+      resetBtn.title = "Rétablir la note originale";
+      resetBtn.innerHTML = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" style="pointer-events:none"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>';
+      resetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const m = getModifiedNotes(cdSubjectName);
+        delete m[noteKey];
+        saveModifiedNotes(cdSubjectName, m);
+        refreshNotes();
+      });
+      edWrapper.appendChild(resetBtn);
+    }
+  },
+
+  _installCustomControls(cdNotesCell, cdSubjectName, cdExistingNotes, refreshNotes) {
+    cdExistingNotes.forEach((cn, cdIndex) => {
+      const wrapper = document.createElement("span");
+      wrapper.className = "cd-custom-note-wrapper";
+      const noteBtn = document.createElement("button");
+      noteBtn.type = "button";
+      noteBtn.className = "cd-custom-note-btn";
+      noteBtn.appendChild(this._noteValue(cn));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "cd-custom-note-delete";
+      delBtn.title = "Supprimer cette note custom";
+      delBtn.innerHTML = '<svg width="7" height="7" viewBox="0 0 7 7" fill="none" style="pointer-events:none"><line x1="1" y1="1" x2="6" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="6" y1="1" x2="1" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const arr = getCustomNotes(cdSubjectName);
+        arr.splice(cdIndex, 1);
+        saveCustomNotes(cdSubjectName, arr);
+        refreshNotes();
+      });
+      wrapper.appendChild(noteBtn);
+      wrapper.appendChild(delBtn);
+      cdNotesCell.appendChild(wrapper);
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "cd-add-note-btn";
+    addBtn.title = "Ajouter une note custom";
+    addBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="pointer-events:none"><line x1="5" y1="1" x2="5" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    addBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCustomNoteModal(cdSubjectName, refreshNotes);
+    });
+    cdNotesCell.appendChild(addBtn);
+
+    if (cdExistingNotes.length > 0) {
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "cd-clear-notes-btn";
+      clearBtn.title = "Supprimer toutes les notes custom";
+      clearBtn.innerHTML = '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" style="pointer-events:none"><line x1="1.5" y1="1.5" x2="7.5" y2="7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="7.5" y1="1.5" x2="1.5" y2="7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openClearNotesModal(cdSubjectName, cdExistingNotes.length, refreshNotes);
+      });
+      cdNotesCell.appendChild(clearBtn);
     }
   },
 
@@ -1113,6 +737,12 @@ var noteTableModule = {
   _captureSnapshot(tableParent) {
     try {
       const clone = tableParent.cloneNode(true);
+      clone.querySelectorAll("[aria-label], [title], [label]").forEach((el) => {
+        el.removeAttribute("aria-label");
+        el.removeAttribute("title");
+        el.removeAttribute("label");
+      });
+      clone.querySelectorAll(".screen-reader").forEach((el) => el.remove());
       let mIdx = 1;
       clone.querySelectorAll(".nommatiere").forEach((el) => {
         el.textContent = `Matière ${mIdx++}`;
@@ -1131,15 +761,14 @@ var noteTableModule = {
     }
   },
 
-  /**
-   * Arrête le module : déconnecte le MutationObserver.
-   */
   _teardown() {
-    if (this._observer) {
-      this._observer.disconnect();
-      this._observer = null;
-      log.info("NOTETABLE", "Teardown — Observer déconnecté");
-    }
+    this._observer?.disconnect();
+    this._observer = null;
+    this._table = null;
+    this._reports = new WeakMap();
+    this._syncTooltips();
+    document.querySelectorAll(this._containerSelector).forEach((container) => this._restore(container));
+    document.querySelector(".cd-modal-overlay")?.remove();
   },
 };
 
@@ -1148,15 +777,13 @@ var noteTableModule = {
    ═══════════════════════════════════════════════════════ */
 
 function openCustomNoteModal(subjectName, onSuccess) {
-  log.debug("NOTETABLE", `Modal note custom — ${subjectName}`);
+  log.debug("NOTETABLE", "Modal note custom");
   const overlay = document.createElement("div");
   overlay.className = "cd-modal-overlay";
   overlay.innerHTML =
     '<div class="cd-modal">' +
     "<h3>Note custom</h3>" +
-    '<p class="cd-modal-subject">' +
-    subjectName +
-    "</p>" +
+    '<p class="cd-modal-subject"></p>' +
     '<div class="cd-modal-row">' +
     '<div class="cd-modal-field"><label>Note</label><input type="number" id="cd-f-note" min="0" step="0.5" value="10"></div>' +
     '<div class="cd-modal-sep">/</div>' +
@@ -1168,6 +795,7 @@ function openCustomNoteModal(subjectName, onSuccess) {
     '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-cancel">Annuler</button>' +
     '<button class="cd-modal-btn cd-modal-btn-primary" id="cd-add">Ajouter</button>' +
     "</div></div>";
+  overlay.querySelector(".cd-modal-subject").textContent = subjectName;
   document.body.appendChild(overlay);
   overlay.querySelector("#cd-f-note").focus();
   overlay.querySelector("#cd-cancel").addEventListener("click", () => overlay.remove());
@@ -1196,7 +824,7 @@ function openCustomNoteModal(subjectName, onSuccess) {
     const arr = getCustomNotes(subjectName);
     arr.push({ note, sur, coef });
     saveCustomNotes(subjectName, arr);
-    log.info("NOTETABLE", `Note custom ajoutée — ${subjectName} : ${note}/${sur} coef=${coef}`);
+    log.info("NOTETABLE", "Note custom ajoutée");
     overlay.remove();
     onSuccess();
   });
@@ -1234,14 +862,12 @@ function openClearAllNotesModal(totalNotes, subjectCount, onConfirm) {
 }
 
 function openClearNotesModal(subjectName, count, onSuccess) {
-  log.debug("NOTETABLE", `Modal suppression notes — ${subjectName} (${count})`);
+  log.debug("NOTETABLE", `Modal suppression notes (${count})`);
   const overlay = document.createElement("div");
   overlay.className = "cd-modal-overlay";
   overlay.innerHTML =
     '<div class="cd-modal"><h3>Supprimer tout</h3>' +
-    '<p class="cd-modal-subject">' +
-    subjectName +
-    "</p>" +
+    '<p class="cd-modal-subject"></p>' +
     '<p class="cd-modal-confirm-msg">' +
     count +
     " note custom seront supprimées.</p>" +
@@ -1249,6 +875,7 @@ function openClearNotesModal(subjectName, count, onSuccess) {
     '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-cancel">Annuler</button>' +
     '<button class="cd-modal-btn cd-modal-btn-primary" id="cd-confirm">Supprimer</button>' +
     "</div></div>";
+  overlay.querySelector(".cd-modal-subject").textContent = subjectName;
   document.body.appendChild(overlay);
   overlay.querySelector("#cd-cancel").addEventListener("click", () => overlay.remove());
   overlay.addEventListener("click", (e) => {
@@ -1260,13 +887,13 @@ function openClearNotesModal(subjectName, count, onSuccess) {
   });
   overlay.querySelector("#cd-confirm").addEventListener("click", () => {
     saveCustomNotes(subjectName, []);
-    log.info("NOTETABLE", `Notes custom supprimées — ${subjectName}`);
+    log.info("NOTETABLE", "Notes custom supprimées");
     overlay.remove();
     onSuccess();
   });
 }
 
-function openAddSubjectModal(onSuccess) {
+function openAddSubjectModal(subjectsInTable, onSuccess) {
   log.debug("NOTETABLE", "Modal nouvelle matière custom");
   const overlay = document.createElement("div");
   overlay.className = "cd-modal-overlay";
@@ -1306,30 +933,30 @@ function openAddSubjectModal(onSuccess) {
       return;
     }
     const subjects = getCustomSubjects();
-    if (subjects.some((s) => s.name === name)) {
+    const normalize = (label) => label.trim().normalize("NFC").replace(/\s+/g, " ").toLocaleLowerCase("fr");
+    const duplicate = (label) => normalize(label) === normalize(name);
+    if (subjects.some((s) => duplicate(s.name)) || subjectsInTable.some((s) => duplicate(s.title))) {
       err.textContent = "Une matière avec ce nom existe déjà.";
       err.style.display = "block";
       return;
     }
     subjects.push({ name, coef });
     saveCustomSubjects(subjects);
-    log.info("NOTETABLE", `Matière custom ajoutée : "${name}" coef=${coef}`);
+    log.info("NOTETABLE", "Matière custom ajoutée");
     overlay.remove();
     onSuccess();
   });
 }
 
-function openEditNoteModal(subjectName, noteIndex, origNote, origSur, origCoef, onSuccess) {
-  log.debug("NOTETABLE", `Modal édition note — ${subjectName} #${noteIndex}`);
+function openEditNoteModal(subjectName, noteKey, origNote, origSur, origCoef, onSuccess) {
+  log.debug("NOTETABLE", "Modal édition note");
   const mods = getModifiedNotes(subjectName);
-  const current = mods[noteIndex] || { note: origNote, sur: origSur, coef: origCoef };
+  const current = mods[noteKey] || { note: origNote, sur: origSur, coef: origCoef };
   const overlay = document.createElement("div");
   overlay.className = "cd-modal-overlay";
   overlay.innerHTML =
     '<div class="cd-modal"><h3>Modifier la note</h3>' +
-    '<p class="cd-modal-subject">' +
-    subjectName +
-    "</p>" +
+    '<p class="cd-modal-subject"></p>' +
     '<p style="font-size:11px;color:var(--dark-placeholder-color);margin:0 0 12px;">Note originale : <strong>' +
     String(origNote).replace(".", ",") +
     "/" +
@@ -1338,21 +965,22 @@ function openEditNoteModal(subjectName, noteIndex, origNote, origSur, origCoef, 
     "</strong></p>" +
     '<div class="cd-modal-row">' +
     '<div class="cd-modal-field"><label>Note</label><input type="number" id="cd-f-edit-note" min="0" step="0.5" value="' +
-    current.note +
+    Number(current.note) +
     '"></div>' +
     '<div class="cd-modal-sep">/</div>' +
     '<div class="cd-modal-field"><label>Sur</label><input type="number" id="cd-f-edit-sur" min="1" step="1" value="' +
-    current.sur +
+    Number(current.sur) +
     '"></div>' +
     '<div class="cd-modal-field cd-modal-coef-wrap"><label>Coef.</label><input type="number" id="cd-f-edit-coef" min="0.1" step="0.5" value="' +
-    current.coef +
+    Number(current.coef) +
     '"></div>' +
     '</div><div class="cd-modal-error" id="cd-edit-modal-error"></div>' +
     '<div class="cd-modal-actions">' +
-    (mods[noteIndex] ? '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-edit-reset" style="margin-right:auto;">Réinitialiser</button>' : "") +
+    (mods[noteKey] ? '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-edit-reset" style="margin-right:auto;">Réinitialiser</button>' : "") +
     '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-edit-cancel">Annuler</button>' +
     '<button class="cd-modal-btn cd-modal-btn-primary" id="cd-edit-save">Enregistrer</button>' +
     "</div></div>";
+  overlay.querySelector(".cd-modal-subject").textContent = subjectName;
   document.body.appendChild(overlay);
   overlay.querySelector("#cd-f-edit-note").focus();
   overlay.querySelector("#cd-f-edit-note").select();
@@ -1364,10 +992,10 @@ function openEditNoteModal(subjectName, noteIndex, origNote, origSur, origCoef, 
     if (e.key === "Escape") overlay.remove();
     if (e.key === "Enter") overlay.querySelector("#cd-edit-save").click();
   });
-  if (mods[noteIndex]) {
+  if (mods[noteKey]) {
     overlay.querySelector("#cd-edit-reset").addEventListener("click", () => {
       const m = getModifiedNotes(subjectName);
-      delete m[noteIndex];
+      delete m[noteKey];
       saveModifiedNotes(subjectName, m);
       overlay.remove();
       onSuccess();
@@ -1389,9 +1017,9 @@ function openEditNoteModal(subjectName, noteIndex, origNote, origSur, origCoef, 
       return;
     }
     const m = getModifiedNotes(subjectName);
-    m[noteIndex] = { note, sur, coef };
+    m[noteKey] = { note, sur, coef };
     saveModifiedNotes(subjectName, m);
-    log.info("NOTETABLE", `Note modifiée — ${subjectName} #${noteIndex} : ${note}/${sur} coef=${coef}`);
+    log.info("NOTETABLE", "Note modifiée");
     overlay.remove();
     onSuccess();
   });
@@ -1429,18 +1057,17 @@ function openResetAllModsModal(count, onConfirm) {
 }
 
 function openDeleteSubjectModal(subjectName, onConfirm) {
-  log.debug("NOTETABLE", `Modal suppression matière — ${subjectName}`);
+  log.debug("NOTETABLE", "Modal suppression matière");
   const overlay = document.createElement("div");
   overlay.className = "cd-modal-overlay";
   overlay.innerHTML =
     '<div class="cd-modal"><h3>Supprimer la matière custom</h3>' +
-    '<p class="cd-modal-confirm-msg">La matière custom <strong>' +
-    subjectName +
-    "</strong> et toutes ses notes custom seront supprimées.</p>" +
+    '<p class="cd-modal-confirm-msg">La matière custom <strong></strong> et toutes ses notes custom seront supprimées.</p>' +
     '<div class="cd-modal-actions">' +
     '<button class="cd-modal-btn cd-modal-btn-secondary" id="cd-cancel">Annuler</button>' +
     '<button class="cd-modal-btn cd-modal-btn-primary" id="cd-confirm">Supprimer</button>' +
     "</div></div>";
+  overlay.querySelector(".cd-modal-confirm-msg strong").textContent = subjectName;
   document.body.appendChild(overlay);
   overlay.querySelector("#cd-cancel").addEventListener("click", () => overlay.remove());
   overlay.addEventListener("click", (e) => {
@@ -1451,7 +1078,7 @@ function openDeleteSubjectModal(subjectName, onConfirm) {
     if (e.key === "Enter") overlay.querySelector("#cd-confirm").click();
   });
   overlay.querySelector("#cd-confirm").addEventListener("click", () => {
-    log.info("NOTETABLE", `Matière custom supprimée : "${subjectName}"`);
+    log.info("NOTETABLE", "Matière custom supprimée");
     overlay.remove();
     onConfirm();
   });

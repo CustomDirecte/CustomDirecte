@@ -12,6 +12,48 @@
 /* Le ModuleRunner pose/retire l'attribut group-notesTable-active sur <html>          */
 @scope (html[group-notesTable-active]) {
 
+/* Garder les couleurs des outils lorsque le groupe Personnalisation est désactivé. */
+:scope:not([group-customizations-active]) :is(.encart-notes, #encart-notes, .cd-modal-overlay) {
+  --primary-color: var(--ed-text-color-primary, #2253ac);
+  --smalldark-primary-color: var(--ed-text-color-primary-darker, #193c80);
+  --light-placeholder-color: #f5f6f7;
+  --smalldark-placeholder-color: #e4e7ea;
+  --dark-placeholder-color: #c3c3c3;
+}
+
+/* La simulation est superposée aux valeurs officielles, jamais écrite dans
+   les nœuds Angular. Retirer les ajouts de l'extension suffit à les réafficher. */
+table.newTable td.relevemoyenne:has(> .cd-average) > :not(.cd-average),
+table.newTable tfoot:has(> .cd-summary) > tr:not(.cd-summary),
+table.newTable .cd-note-modified > button > :is(.valeur, .screen-reader):not(.cd-injected) {
+  display: none !important;
+}
+
+.cd-average {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.cd-global-clear-wrapper {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cd-modal .cd-modal-subject,
+.cd-modal .cd-modal-field label {
+  color: inherit;
+}
+
+table.newTable :is(.cd-edit-note-wrapper, .cd-custom-note-wrapper):focus-within
+  :is(.cd-edit-note-btn, .cd-reset-note-btn, .cd-custom-note-delete) {
+  opacity: 1;
+}
+
+.encart-notes td.notes > .d-flex {
+  align-items: center;
+}
+
 table.newTable {
   border-collapse: collapse;
   border-radius: var(--table-radius);

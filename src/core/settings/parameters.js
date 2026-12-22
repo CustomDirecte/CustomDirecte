@@ -22,10 +22,10 @@ const notesTable = new Group("notesTable", "chart-mixed", "Notes", "Paramètres 
 
 new Switch(notesTable, "customNotesEnabled", "file-bookmark", "Activer les notes custom", "Active ou désactive les notes et matières personnalisées dans le tableau et leurs calculs", true, false);
 new Switch(notesTable, "bacCalculator", "calculator", "Afficher le calculateur du bac", "Affiche sous le tableau des notes un bouton pour ouvrir le calculateur du bac", true, false);
-new Switch(notesTable, "generalAverageDisplay", "chart-mixed", "Forcer l'affichage de la moyenne générale", "Force l'affichage des moyennes par matières", true, true);
-new Switch(notesTable, "AveragesPerSubjectDisplay", "table", "Forcer l'affichage des moyennes par matières", "Force l'affichage des moyennes par matières et les recalcule", true, true);
-new Switch(notesTable, "ClassAveragesDisplay", "scale-balanced", "Afficher les moyennes de classe", "Affiche les moyennes de classe dans le tableau de notes", true, true);
-new Switch(notesTable, "AveragesPerSubjectRecalculation", "calculator", "Recalculer les moyennes par matières", "Force le recalcul des moyennes par matières", false, true, "Si votre établissement désactive les coeficients, les moyennes par matières ne seront pas correctes");
+new Switch(notesTable, "generalAverageDisplay", "chart-mixed", "Afficher la moyenne générale", "Calcule une estimation à partir des moyennes des matières affichées", true, true);
+new Switch(notesTable, "AveragesPerSubjectDisplay", "table", "Afficher les moyennes par matière", "Complète les moyennes manquantes à partir des évaluations affichées", true, true);
+new Switch(notesTable, "ClassAveragesDisplay", "scale-balanced", "Afficher les moyennes de classe", "Ouvrez l’onglet Moyennes, puis revenez dans Évaluations pour retrouver les moyennes de classe disponibles", true, true);
+new Switch(notesTable, "AveragesPerSubjectRecalculation", "calculator", "Recalculer les moyennes par matières", "Force le recalcul des moyennes par matières", false, true, "Si les coefficients sont masqués, les estimations peuvent différer du bulletin");
 new RowSelector(
   notesTable,
   "AveragesColorIndicator",
