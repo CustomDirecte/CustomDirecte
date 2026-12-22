@@ -12,11 +12,13 @@ var customizationModule = {
     if (window.top !== window) return;
 
     let favicon = document.querySelector('link[rel~="icon"]');
+    this._originalIcon = favicon?.cloneNode() ?? null;
     if (!favicon) {
       favicon = document.createElement("link");
       favicon.rel = "icon";
       document.head.appendChild(favicon);
     }
+    this._icon = favicon;
     favicon.type = "image/x-icon";
     favicon.href = browser.runtime.getURL("/icons/EcoleDirecte/magenta.ico");
     log.debug("CUSTOMIZATION", "Favicon magenta appliqué");
@@ -36,7 +38,7 @@ var customizationModule = {
     }
     log.debug("CUSTOMIZATION", `${Object.keys(params).length} attribut(s) HTML synchronisés`);
 
-    try {
+    if (!document.querySelector("style[data-custom-directe-customizations-css]")) {
       const css = document.createElement("style");
       css.dataset.customDirecteCustomizationsCss = "";
       fetch(browser.runtime.getURL("/styles/customizations.css"))
@@ -45,25 +47,36 @@ var customizationModule = {
         .catch((err) => log.error("CUSTOMIZATION", `Erreur chargement customizations.css : ${err}`));
       document.head.appendChild(css);
       log.debug("CUSTOMIZATION", "customizations.css injecté");
-    } catch (err) {
-      log.error("CUSTOMIZATION", `Erreur injection CSS : ${err}`);
     }
 
-    try {
-      const dr = document.createElement("script");
-      dr.src = browser.runtime.getURL("/scripts/darkreader.js");
-      dr.onload = () => {
-        const msg = params.darkmode === true ? "DarkReader-enable" : "DarkReader-disable";
-        window.postMessage(msg, "*");
-        log.info("CUSTOMIZATION", `Mode sombre ${params.darkmode === true ? "activé" : "désactivé"} au démarrage`);
+    if (!this._darkReader) {
+      this._darkReader = document.createElement("script");
+      this._darkReader.src = browser.runtime.getURL("/scripts/darkreader.js");
+      this._darkReader.onload = () => this._syncDarkMode();
+      this._darkReader.onerror = () => {
+        this._darkReader.remove();
+        this._darkReader = null;
+        log.error("CUSTOMIZATION", "Échec chargement darkreader.js");
       };
-      dr.onerror = () => log.error("CUSTOMIZATION", "Échec chargement darkreader.js");
-      document.head.appendChild(dr);
-      log.debug("CUSTOMIZATION", "darkreader.js injecté");
-    } catch (err) {
-      log.error("CUSTOMIZATION", `Erreur injection darkreader : ${err}`);
+      document.head.appendChild(this._darkReader);
+    } else {
+      this._syncDarkMode();
     }
     log.info("CUSTOMIZATION", "Démarrage complet");
+  },
+
+  _syncDarkMode() {
+    const active = document.documentElement.matches('[group-customizations-active][darkmode="true"]');
+    window.postMessage(active ? "DarkReader-enable" : "DarkReader-disable", "*");
+  },
+
+  _teardown() {
+    this._syncDarkMode();
+    if (this._originalIcon) this._icon.replaceWith(this._originalIcon);
+    else this._icon?.remove();
+    for (const key of Object.keys(Settings.stored.customizations.parameters)) {
+      document.documentElement.removeAttribute(key);
+    }
   },
 
   /**
@@ -75,7 +88,7 @@ var customizationModule = {
     document.documentElement.setAttribute(paramId, newValue);
     log.debug("CUSTOMIZATION", `${paramId} → ${newValue}`);
     if (paramId === "darkmode") {
-      window.postMessage(newValue === true ? "DarkReader-enable" : "DarkReader-disable", "*");
+      this._syncDarkMode();
       log.info("CUSTOMIZATION", `Mode sombre ${newValue === true ? "activé" : "désactivé"}`);
     }
   },

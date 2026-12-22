@@ -24,6 +24,19 @@
   --search-color: #a5a7ab !important;
 }
 
+/* Le portail redéfinit sa palette sur le profil actif, parfois sous <html>. */
+:scope[colorcustomization],
+:scope[colorcustomization] :is(.ed-profil-eleve, .ed-profil-famille, .ed-premier-deg) {
+  --ed-primary: var(--light-primary-color) !important;
+  --ed-secondary: var(--dark-primary-color) !important;
+  --ed-primary-lightest: hsl(var(--colorbase), 70%, 98%) !important;
+  --ed-primary-lighter: hsl(var(--colorbase), 70%, 95%) !important;
+  --ed-primary-light: hsl(var(--colorbase), 70%, 90%) !important;
+  --ed-primary-dark: var(--smalldark-primary-color) !important;
+  --ed-primary-darker: var(--dark-primary-color) !important;
+  --ed-primary-darkest: var(--ultradark-primary-color) !important;
+}
+
 :scope:not([darkmode="true"]) {
   --ultralight-secondary-color: #f7e0e6 !important;
   --secondary-color: #cd1478 !important;
@@ -185,11 +198,23 @@
 /* █▀▀ █▀█ █▀█ █▄ █ █▀▀ █▀█ █▀▀ █ █ █▀ ▀█▀ █▀█ █▀▄▀█ █ ▀█  ▄▀█ ▀█▀ █ █▀█ █▄ █ */
 /* █▄▄ █▄█ █▀▄ █ ▀█ ██▄ █▀▄ █▄▄ █▄█ ▄█  █  █▄█ █ ▀ █ █ █▄ █▀█  █  █ █▄█ █ ▀█ */
 
-:scope[cornerCustomization="thin"] #main div {
+:scope[cornerCustomization="thin"],
+:scope[cornerCustomization="thin"] :is(.ed-profil-eleve, .ed-profil-famille, .ed-premier-deg) {
+  --ed-border-radius-container: var(--borderRadius-thin);
+  --ed-border-radius-small-container: var(--borderRadius-thin);
+}
+
+:scope[cornerCustomization="wide"],
+:scope[cornerCustomization="wide"] :is(.ed-profil-eleve, .ed-profil-famille, .ed-premier-deg) {
+  --ed-border-radius-container: var(--borderRadius-wide);
+  --ed-border-radius-small-container: var(--borderRadius-wide);
+}
+
+:scope[cornerCustomization="thin"] #main:not(main) div {
   border-radius: var(--borderRadius-thin);
 }
 
-:scope[cornerCustomization="wide"] #main div {
+:scope[cornerCustomization="wide"] #main:not(main) div {
   border-radius: var(--borderRadius-wide);
 }
 

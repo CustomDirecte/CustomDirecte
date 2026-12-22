@@ -5,7 +5,7 @@
 /* ██║      ╚██████╔╝ ██║      ╚██████╔╝ ██║      */
 /* ╚═╝       ╚═════╝  ╚═╝       ╚═════╝  ╚═╝      */
 
-[customizationbutton0="icon"] .settings-button > span {
+[customizationbutton0="icon"] .settings-button > span:not(.settings-button-icon) {
   display: none !important;
 }
 
@@ -13,7 +13,11 @@
   width: 60px !important;
 }
 
-[customizationbutton0="iconAndText"] .settings-button > span {
+[customizationbutton0="icon"] .settings-button-icon {
+  margin-right: 0;
+}
+
+[customizationbutton0="iconAndText"] .settings-button > span:not(.settings-button-icon) {
   display: block;
 }
 
@@ -41,6 +45,7 @@
   pointer-events: none;
   z-index: 9998;
   position: fixed;
+  inset: 0;
   backdrop-filter: blur(4px);
   width: 100vw;
   height: 100vh;
@@ -61,10 +66,11 @@
   pointer-events: none;
   z-index: 9999;
   position: fixed;
+  top: 10vh;
+  left: 10vw;
   width: 80vw;
   height: 80vh;
-  margin-left: 10vw;
-  margin-top: 10vh;
+  margin: 0;
   border-radius: var(--table-radius);
   animation-duration: 0.5s;
   transition: var(--tran-02);
@@ -86,15 +92,16 @@
 
 .settings-button {
   cursor: pointer;
+  border: none;
+  padding: 0;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.23);
-  background-color: var(--primary-color-light);
-  color: var(--footer-primary-color);
+  background-color: var(--primary-color-light, var(--ed-primary-darker, #0e3e85));
+  color: var(--footer-primary-color, #fff);
   border-radius: 999px;
   z-index: 9999;
   position: fixed;
   bottom: 16px;
   right: 16px;
-  display: block;
   width: 230px;
   height: 32px;
   font-size: 13px;
@@ -106,11 +113,11 @@
 }
 
 .settings-button:hover {
-  background-color: var(--primary-color);
+  background-color: var(--primary-color, var(--ed-primary, #174dcc));
 }
 
 .settings-button-icon {
-  background-color: var(--footer-primary-color);
+  background-color: currentColor;
   display: block;
   font-size: 15px;
   margin-inline-end: 0px;

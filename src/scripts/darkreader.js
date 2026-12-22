@@ -6503,14 +6503,11 @@
   Object.defineProperty(exports, "__esModule", { value: true });
 });
 
-addEventListener("load", () => {
-  if (document.documentElement.getAttribute("darkmode") == "true") DarkReader.enable();
-
-  window.addEventListener("message", (e) => {
-    if (e.data == "DarkReader-enable") {
-      DarkReader.enable();
-    } else if (e.data == "DarkReader-disable") {
-      DarkReader.disable();
-    }
-  });
+window.addEventListener("message", (e) => {
+  if (e.source !== window) return;
+  if (e.data == "DarkReader-enable") {
+    DarkReader.enable();
+  } else if (e.data == "DarkReader-disable") {
+    DarkReader.disable();
+  }
 });

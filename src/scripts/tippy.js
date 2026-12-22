@@ -2172,30 +2172,21 @@
   );
 });
 
-function remove() {
-  [...document.querySelectorAll(".notesAdvancedInformation")].forEach((node) => {
-    if (node._tippy) {
-      node._tippy.destroy();
-    }
-  });
-}
+// Le tableau précédent peut déjà avoir quitté le DOM lors du recalcul.
+(() => {
+  let instances = [];
+  window.addEventListener("message", (event) => {
+    if (event.source !== window) return;
+    if (event.data !== "tippy-noteEvent-disable" && event.data !== "tippy-noteEvent-enable") return;
 
-function add() {
-  tippy(".notesAdvancedInformation", {
-    allowHTML: true,
-    placement: "left",
-    theme: "tomato",
-  });
-}
-
-addEventListener("load", () => {
-  window.addEventListener("message", (e) => {
-    if (e.data == "tippy-noteEvent-disable") {
-      remove();
-    }
-    if (e.data == "tippy-noteEvent-enable") {
-      remove();
-      add();
+    instances.forEach((instance) => instance.destroy());
+    instances = [];
+    if (event.data === "tippy-noteEvent-enable") {
+      instances = tippy(".notesAdvancedInformation", {
+        allowHTML: true,
+        placement: "left",
+        theme: "tomato",
+      });
     }
   });
-});
+})();

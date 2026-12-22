@@ -51,11 +51,14 @@ var initialize = {
   menuButton() {
     try {
       // Bouton de menu
-      settingsButtonDiv = document.createElement("div");
+      const settingsButtonDiv = document.createElement("button");
+      settingsButtonDiv.type = "button";
+      settingsButtonDiv.setAttribute("aria-label", "Personnaliser EcoleDirecte");
       settingsButtonDiv.classList.add("settings-button");
-      settingsButtonIcon = document.createElement("div");
+      const settingsButtonIcon = document.createElement("span");
       settingsButtonIcon.classList.add("settings-button-icon");
-      settingsButtonSpan = document.createElement("span");
+      settingsButtonIcon.setAttribute("aria-hidden", "true");
+      const settingsButtonSpan = document.createElement("span");
       settingsButtonSpan.innerText = "Personnaliser EcoleDirecte";
       document.body.prepend(settingsButtonDiv);
       settingsButtonDiv.appendChild(settingsButtonIcon);
@@ -79,6 +82,7 @@ var initialize = {
       // Iframe du popup des options
       settingsPopup = document.createElement("iframe");
       settingsPopup.classList.add("settings-popup");
+      settingsPopup.title = "Paramètres de CustomDirecte";
       document.body.prepend(settingsPopup);
       settingsPopup.src = browser.runtime.getURL("/pages/popup/interface.html");
 
@@ -112,17 +116,13 @@ var initialize = {
   },
 };
 
-/**
- * Attend que le document soit prêt avant d'initialiser l'interface utilisateur de l'extension.
- */
-if (document.readyState === "loading")
-  document.addEventListener("readystatechange", function listener() {
-    if (document.readyState !== "loading") {
-      document.removeEventListener("readystatechange", listener);
-      initialize.all();
-    }
-  });
-else initialize.all();
+// À document_start, le stockage peut répondre avant la création de <body>.
+// Attendre aussi la fin de l’enregistrement des scripts du manifeste.
+const documentReady = new Promise((resolve) => {
+  if (document.readyState !== "loading") resolve();
+  else document.addEventListener("DOMContentLoaded", resolve, { once: true });
+});
+documentReady.then(() => initialize.all());
 
 /* █▀█ █ █ ▀█▀ █ █   █▀ */
 /* █▄█ █▄█  █  █ █▄▄ ▄█ */
@@ -201,32 +201,25 @@ var ModuleRunner = {
     log.info("RUNNER", `Module enregistré — groupId=${module.groupId}`);
   },
 
-  /**
-   * Démarre tous les modules enregistrés selon l'état courant des paramètres.
-   * Pose/retire l'attribut HTML group-<groupId>-active pour le CSS conditionnel.
-   * Appelé une seule fois après la résolution de settingsReady.
-   */
+  /** Démarre ou retire un module, y compris après un changement dans le popup. */
+  setActive(groupId, active, params) {
+    const module = this._registry[groupId];
+    if (!module) return;
+    const attribute = `group-${groupId}-active`;
+    const wasActive = document.documentElement.hasAttribute(attribute);
+    document.documentElement.toggleAttribute(attribute, active);
+    try {
+      if (active) module.start(params);
+      else if (wasActive) module._teardown?.();
+    } catch (err) {
+      log.error("RUNNER", `Échec du changement d’état de ${groupId} : ${err}`);
+    }
+  },
+
   startAll() {
-    log.info("RUNNER", `Démarrage — ${Object.keys(this._registry).length} module(s) enregistré(s)`);
-
-    for (const [groupId, module] of Object.entries(this._registry)) {
-      const groupData = Settings.stored[groupId];
-      const isActive = groupData?.actived !== false;
-      const params = groupData?.parameters ?? {};
-
-      document.documentElement.toggleAttribute(`group-${groupId}-active`, isActive);
-
-      if (!isActive) {
-        log.warn("RUNNER", `${groupId} inactif — ignoré`);
-        continue;
-      }
-
-      try {
-        module.start(params);
-        log.info("RUNNER", `${groupId} démarré`);
-      } catch (err) {
-        log.error("RUNNER", `Échec du démarrage de ${groupId} : ${err}`);
-      }
+    for (const groupId of Object.keys(this._registry)) {
+      const group = Settings.stored[groupId];
+      this.setActive(groupId, group?.actived !== false, group?.parameters ?? {});
     }
 
     const devParams = Settings.stored?.development?.parameters;
@@ -265,13 +258,15 @@ var ModuleRunner = {
   },
 };
 
-// Démarre les modules dès que les paramètres sont chargés
-settingsReady
-  .then(() => ModuleRunner.startAll())
+Promise.all([documentReady, settingsReady])
+  .then(() => {
+    ModuleRunner.startAll();
+    browserStorageOnChanged.addListener(onSettingsChanged);
+  })
   .catch((err) => log.error("RUNNER", `Erreur lors du démarrage des modules : ${err}`));
 
 // Écoute les changements de paramètres depuis le popup ou d'autres onglets
-browserStorageOnChanged.addListener((changes) => {
+function onSettingsChanged(changes) {
   if (!changes.settings) return;
   const oldSettings = changes.settings.oldValue;
   const newSettings = changes.settings.newValue;
@@ -283,7 +278,8 @@ browserStorageOnChanged.addListener((changes) => {
     if (!oldGroup || !newGroup) continue;
 
     if (oldGroup.actived !== newGroup.actived) {
-      ModuleRunner.onSettingChange(groupId, "actived", newGroup.actived, oldGroup.actived);
+      ModuleRunner.setActive(groupId, newGroup.actived !== false, newGroup.parameters ?? {});
+      continue;
     }
 
     for (const paramId in (newGroup.parameters ?? {})) {
@@ -294,4 +290,4 @@ browserStorageOnChanged.addListener((changes) => {
       }
     }
   }
-});
+}
