@@ -34,6 +34,12 @@
 
 ---
 
+## Version 3.0.4 · Nouvelle interface ÉcoleDirecte
+
+Dans **Notes → Évaluations**, retrouvez les moyennes par matière, la moyenne générale et les boutons **+** du simulateur. Les simulations sont séparées par élève et par période. Si votre établissement publie les moyennes de classe, ouvrez **Moyennes**, puis revenez dans **Évaluations** pour les voir dans le tableau.
+
+Le calculateur du bac reste accessible sous le tableau et dans la barre latérale de CustomDirecte. Les moyennes locales sont des estimations. Elles peuvent différer du bulletin lorsque les coefficients sont masqués.
+
 ## ✨ Voici la liste des 6 fonctionnalités principales
 
 ### ★ Un calculateur de moyennes instantané

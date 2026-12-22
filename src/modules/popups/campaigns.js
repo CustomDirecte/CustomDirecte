@@ -13,11 +13,11 @@ window.CustomDirectePopupCampaigns = Object.freeze({
     developerText: "Vous développez ? CustomDirecte est gratuite et open source. L’ajout d’options est maintenant simplifié pour permettre à chacun de proposer ses idées.",
   }),
   update: Object.freeze({
-    title: "Une nouvelle version est arrivée",
-    text: "Merci d’utiliser CustomDirecte. Vos réglages sont conservés et deux nouveaux outils sont maintenant disponibles.",
+    title: "Les moyennes sont de retour",
+    text: "Dans Notes, ouvrez Évaluations pour retrouver vos moyennes par matière et votre moyenne générale. Vos réglages sont conservés.",
     features: Object.freeze([
-      Object.freeze({ title: "Un simulateur de notes", text: "Testez l’effet d’une note ou d’un coefficient avant de vous décider.", videoKey: "notes" }),
-      Object.freeze({ title: "Un calculateur du bac", text: "Calculez plus facilement votre résultat depuis la barre latérale.", videoKey: "bac" }),
+      Object.freeze({ title: "Un simulateur de notes", text: "Utilisez le bouton + à côté des notes. Chaque élève et chaque période ont leurs propres simulations.", videoKey: "notes" }),
+      Object.freeze({ title: "Un calculateur du bac", text: "Ouvrez le calculateur sous le tableau ou depuis la barre latérale de CustomDirecte.", videoKey: "bac" }),
     ]),
     videos: Object.freeze([
       Object.freeze({ key: "notes", title: "Simulateur de notes", text: "Ajoutez une note fictive et observez directement son impact.", source: "custnotes.webm" }),

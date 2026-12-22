@@ -41,5 +41,4 @@ previewGroups.forEach((group) => {
   group.parameters.forEach((parameter) => { Settings.stored[group.id].parameters[parameter.id] = parameter.value; });
 });
 window.Group = { reloadingNeeded: [] };
-window.browserVersion = "30.0.1";
 window.tippy = () => {};

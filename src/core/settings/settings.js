@@ -8,26 +8,19 @@ log.script("SETTINGS.JS");
 /* █ █ █▀▀ █▀█ █▀ █ █▀█ █▄ █ */
 /* ▀▄▀ ██▄ █▀▄ ▄█ █ █▄█ █ ▀█ */
 
-/**
- * Valeurs extraites de la version de l'extension.
- * @type {number} combined - Version combinée majeure et mineure "MajorMinor" (Major * 10 + Minor).
- * @type {number} patch - Numéro de patch.
- * @type {number} stageCode - L'étape de développement de l'extension (alpha, beta, release candidate, stable).
- */
+// Le numéro technique de Chrome (30.0.x) diffère de la version publique.
+// Pour les anciens manifestes sans version_name, décoder le format historique.
 const [combined, patch, stageCode] = browserVersion.split(".").map(Number);
+const publicVersion = browserRuntime.getManifest().version_name;
+const [major, minor, publicPatch] = publicVersion
+  ? publicVersion.split(".").map(Number)
+  : [Math.floor(combined / 10), combined % 10, patch];
 
-/**
- * @constant {Object} versionInfo - Informations sur la version de l'extension.
- * @property {number} major - La version majeure.
- * @property {number} minor - La version mineure.
- * @property {number} patch - Le numéro de patch.
- * @property {string} stage - L'étape de développement de l'extension (alpha, beta, release candidate, stable).
- */
 const versionInfo = {
-  major: combined >= 10 ? Math.floor(combined / 10) : 0,
-  minor: combined >= 10 ? combined % 10 : combined,
-  patch: patch,
-  stage: { 0: "alpha", 1: "beta", 2: "release candidate", 3: "stable" }[stageCode] || "stable",
+  major,
+  minor,
+  patch: publicPatch,
+  stage: { 0: "alpha", 1: "beta", 2: "release candidate" }[stageCode] || "stable",
 };
 
 /* █ █ █▀█ █▀▄ ▄▀█ ▀█▀ █▀▀ */
@@ -384,6 +377,7 @@ class Group extends Identity {
     log.info("SETTINGS", "Paramètres initialisés et sauvegardés");
 
     browserStorageOnChanged.addListener((changes) => {
+      if (!changes.settings?.oldValue || !changes.settings.newValue) return;
       const oldSettings = changes["settings"].oldValue;
       const newSettings = changes["settings"].newValue;
 
@@ -392,6 +386,7 @@ class Group extends Identity {
       Group.groups.forEach((group) => {
         const groupSettings = newSettings[group.id];
         const oldGroupSettings = oldSettings[group.id];
+        if (!groupSettings?.parameters || !oldGroupSettings?.parameters) return;
 
         // Verifier si le groupe a été modifié
         if (groupSettings.actived != oldGroupSettings.actived && typeof groupSettings.actived === "boolean") {
@@ -412,7 +407,7 @@ class Group extends Identity {
           // Si le paramètre a été modifié
           if (parameterSettings != oldParameterSettings) {
             // Si le paramètre n'a pas été modifié, on ne fait rien
-            if (Array.isArray(parameterSettings) && Array.isArray(oldParameterSettings) && parameterSettings.length == oldParameterSettings.length && parameterSettings.every((value, index) => value === oldParameterSettings[index])) return;
+            if (Array.isArray(parameterSettings) && Array.isArray(oldParameterSettings) && parameterSettings.length == oldParameterSettings.length && parameterSettings.every((value, index) => value === oldParameterSettings[index])) continue;
             // Afficher un message de log
             if (parameter.type === "button") { if (parameterSettings > 0) log.settingAction(parameterId); }
             else log.settingUpdate(parameterId, oldParameterSettings, parameterSettings, "Paramettre");

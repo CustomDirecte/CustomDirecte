@@ -82,7 +82,8 @@ class LegacyAdapter {
     };
     const logo = this.header.querySelector(".icon");
     logo.setAttribute("data", this.asset("/icons/EcoleDirecte/default/icon.svg"));
-    this.slots.version.textContent = `Version ${browserVersion}`;
+    this.versionText = `Version ${versionInfo.major}.${versionInfo.minor}.${versionInfo.patch}`;
+    this.slots.version.textContent = this.versionText;
     this.document.head.querySelector("[data-popup-runtime-css]")?.remove();
     this.stylesheet = this.document.createElement("link");
     this.stylesheet.rel = "stylesheet";
@@ -330,7 +331,7 @@ class LegacyAdapter {
 
   updateReloadState() {
     const needReload = Group.reloadingNeeded.length > 0;
-    this.header.querySelector("#version").textContent = needReload ? `Version ${browserVersion} — Actualiser` : `Version ${browserVersion}`;
+    this.slots.version.textContent = needReload ? `${this.versionText} — Actualiser` : this.versionText;
   }
 
   bindKeyboardActions() {

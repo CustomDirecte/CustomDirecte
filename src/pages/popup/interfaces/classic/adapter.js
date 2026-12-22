@@ -86,7 +86,7 @@ class ClassicAdapter {
 
   render(groups, versionInfo) {
     this.mount();
-    this.slots.version.textContent = `V${versionInfo.major} | ${versionInfo.minor}.${versionInfo.patch}` + (versionInfo.stage !== "stable" ? ` | ${versionInfo.stage.toUpperCase()}` : "");
+    this.slots.version.textContent = `V${versionInfo.major}.${versionInfo.minor}.${versionInfo.patch}` + (versionInfo.stage !== "stable" ? ` | ${versionInfo.stage.toUpperCase()}` : "");
     this.renderThanks();
 
     groups.forEach((group) => {

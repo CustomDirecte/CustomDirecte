@@ -163,7 +163,7 @@ const RATE_URL = "https://chromewebstore.google.com/detail/customdirecte/ngibpoe
     render() {
       const overlay = el("div", "cd-popup-overlay"); const modal = el("section", "cd-popup-modal"); modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "cd-popup-title"); applyTheme(modal);
       const close = addTopbar(modal, this.kind, () => this.snooze(), () => this.finish());
-      const content = el("div", "cd-popup-content"); const intro = el("div", "cd-popup-intro"); intro.append(el("span", "cd-popup-kicker", this.kind === "update" ? "Nouveautés" : "Première installation"), el("h1", "", this.content.title), el("p", "cd-popup-lead", this.content.text)); intro.querySelector("h1").id = "cd-popup-title"; content.appendChild(intro);
+      const content = el("div", "cd-popup-content"); const intro = el("div", "cd-popup-intro"); intro.append(el("span", "cd-popup-kicker", this.kind === "update" ? `Nouveautés de la version ${version}` : "Première installation"), el("h1", "", this.content.title), el("p", "cd-popup-lead", this.content.text)); intro.querySelector("h1").id = "cd-popup-title"; content.appendChild(intro);
       addFeatureCards(content, this.content.features);
       const videos = el("section", "cd-popup-videos"); this.content.videos.forEach((item) => videos.appendChild(createVideo(item))); if (this.kind === "update" && this.content.tip) addTip(videos, this.content.tip); content.appendChild(videos); addDeveloperInfo(content, this.content.developerText); modal.appendChild(content);
       const footer = el("footer", "cd-popup-footer"); const store = el("a", "cd-popup-secondary-link", "Voir la fiche de l’extension"); store.href = RATE_URL; store.target = "_blank"; store.rel = "noopener noreferrer"; const button = el("button", "cd-popup-button cd-popup-button-primary", "Commencer"); button.type = "button"; button.addEventListener("click", () => this.finish()); footer.append(store, button); modal.appendChild(footer);
@@ -217,5 +217,5 @@ const RATE_URL = "https://chromewebstore.google.com/detail/customdirecte/ngibpoe
 
   window.addEventListener("message", (event) => { if (event.source !== window || event.data?.source !== MESSAGE_SOURCE || event.data?.kind !== "command") return; const { command, requestId } = event.data; try { if (command === "state") respond(requestId, getState()); else if (command === "reset") { Object.values(KEYS).forEach(safeRemove); respond(requestId, true); } else if (command?.startsWith("show:")) { show(command.slice(5)); respond(requestId, true); } else respond(requestId, null, `Commande inconnue : ${command}`); } catch (error) { respond(requestId, null, error.message); } });
   window.CustomDirectePopups = Object.freeze({ show, state: getState, reset: () => Object.values(KEYS).forEach(safeRemove) });
-  if (typeof settingsReady !== "undefined") settingsReady.then(() => setTimeout(start, 900)); else setTimeout(start, 900);
+  Promise.all([documentReady, settingsReady]).then(() => setTimeout(start, 900));
 })();
