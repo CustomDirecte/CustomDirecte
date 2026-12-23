@@ -6,7 +6,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/CustomDirecte/CustomDirecte/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/CustomDirecte/CustomDirecte?style=flat-square&label=version&color=a3133c"></a>
-  <img alt="Utilisateurs sur Chrome" src="https://img.shields.io/chrome-web-store/users/ngibpoegkheookihjcnjihkfhfnglfei?style=flat-square&label=utilisateurs&color=a3133c">
+  <img alt="Note sur le Chrome Web Store" src="https://img.shields.io/chrome-web-store/rating/ngibpoegkheookihjcnjihkfhfnglfei?style=flat-square&label=note%20du%20store&color=a3133c">
   <a href="https://github.com/CustomDirecte/CustomDirecte/actions/workflows/verifier.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/CustomDirecte/CustomDirecte/verifier.yml?branch=main&style=flat-square&label=tests"></a>
   <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-a3133c?style=flat-square"></a>
 </p>
