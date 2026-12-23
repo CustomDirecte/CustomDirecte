@@ -32,4 +32,4 @@ Pour une grosse nouveauté, ouvre d'abord un ticket : on en parle avant que tu y
    ```
 
 4. GitHub vérifie, construit l'archive et crée la release.
-5. Envoyer le fichier zip de la release sur le Chrome Web Store.
+5. Envoyer le fichier zip de la release sur le Chrome Web Store. Les images et la description de la fiche sont dans `store/`.
