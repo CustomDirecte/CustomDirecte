@@ -1,0 +1,22 @@
+/* Rappel affiché quand la page montre des données fictives. Ne dépend pas des styles de l'extension. */
+
+.cd-demo {
+  position: fixed;
+  z-index: 1040;
+  bottom: 14px;
+  left: 50%;
+  width: max-content;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: #ffd166;
+  color: #2b2000;
+  font-size: 14px;
+  translate: -50% 0;
+}
+
+.cd-demo button { padding: 4px 14px; border: 0; border-radius: 999px; background: #2b2000; color: #ffd166; font: inherit; cursor: pointer; }
+.cd-demo button:focus-visible { outline: 2px solid #2b2000; outline-offset: 2px; }
+@media print { .cd-demo { display: none; } }

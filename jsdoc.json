@@ -1,9 +1,0 @@
-{
-  "source": {
-    "include": ["./chrome/scripts", "./chrome/pages"]
-  },
-  "opts": {
-    "destination": "./docs",
-    "recurse": true
-  }
-}

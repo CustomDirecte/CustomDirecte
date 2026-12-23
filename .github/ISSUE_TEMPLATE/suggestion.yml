@@ -1,0 +1,23 @@
+name: Une idée
+description: Proposer une nouveauté ou une amélioration
+title: "[SUGGESTION] "
+labels: ["SUGGESTION"]
+assignees: ["Bastian-Noel"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Qu'est-ce qui te manque ?
+      description: Le problème de départ aide autant que la solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Comment l'imagines-tu ?
+      description: Une description, un dessin ou une capture d'un autre site.
+  - type: dropdown
+    id: page
+    attributes:
+      label: Pour quelle partie ?
+      options: [Notes, Calculateur du bac, Emploi du temps, Cahier de textes, Réglages ou thèmes, Menu, Autre]

@@ -1,0 +1,215 @@
+/* Emploi du temps repensé, fiche de cours, cahier de textes. */
+
+/* Le planning du site reste là pour charger les cours, mais on ne le voit pas. */
+.cd-edt-actif { position: relative; display: block !important; flex: none !important; overflow: clip; }
+.cd-edt-actif > .dhx_cal_container { position: absolute !important; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+/* Le site cale son planning sur la hauteur de l'écran ; le nôtre prend la place qu'il lui faut. */
+:is(.edt-hote, .emploidutemps, .emploidutemps > .row, .container-bg):has(.cd-edt-actif) { flex: none !important; height: auto !important; }
+.container-bg:has(> .cd-edt-actif) { overflow: visible !important; padding: 20px !important; }
+html[data-cd-edt-agendas="false"] .emploidutemps:has(.cd-edt-actif) .liste-agendas { display: none; }
+
+.cd-edt { --heure: 72px; color: var(--cd-encre); }
+html[data-cd-edt-densite="compact"] .cd-edt { --heure: 54px; }
+.cd-retour { margin-bottom: 12px; }
+
+.cd-edt-entete { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cd-edt-date, .cd-edt-outils { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cd-edt-date h2 { margin: 0 14px 0 6px; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd-suivant { display: flex; gap: 10px; align-items: center; width: fit-content; max-width: 100%; margin: 0 0 14px; padding: 8px 14px; border-radius: 10px; background: var(--cd-surface-3); font-size: 14px; }
+.cd-suivant svg { color: var(--cd-accent); }
+
+/* ── En-tête d'un jour ── */
+
+.cd-jour-nom { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.cd-jour-nom > span { color: var(--cd-encre-2); font-size: 14px; }
+.cd-jour-nom > b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd-jour-nom.cd-aujourdhui > span { color: var(--cd-accent); font-weight: 600; }
+.cd-jour-nom.cd-aujourdhui > b { min-width: 30px; padding: 1px 6px; border-radius: 9px; background: var(--cd-accent); color: var(--cd-accent-encre); text-align: center; }
+
+.cd-bilan { flex-basis: 100%; width: fit-content; padding: 0; border: 0; background: none; color: var(--cd-encre-2); font-size: 12.5px; text-align: left; cursor: pointer; }
+.cd-bilan:hover { text-decoration: underline; }
+.cd-bilan-controle { color: var(--cd-baisse); font-weight: 600; }
+.cd-bilan-fait { color: var(--cd-hausse); }
+:is(.cd-bilan, .cd-carte, .cd-journee, .cd-jours button):focus-visible { outline: 2px solid var(--cd-accent); outline-offset: 2px; }
+
+.cd-journee { display: block; width: 100%; margin-top: 6px; padding: 4px 10px; border: 0; border-radius: 7px; background: var(--cd-surface-3); color: var(--cd-encre); font-size: 13px; text-align: left; }
+
+/* ── Semaine ── */
+
+.cd-semaine { display: grid; grid-template-columns: 44px repeat(var(--jours), minmax(124px, 1fr)); min-width: min-content; }
+.cd-tete { padding: 0 8px 10px; }
+.cd-echelle, .cd-colonne-jour { position: relative; height: calc(var(--heures) * var(--heure)); margin-bottom: 12px; }
+.cd-echelle span { position: absolute; top: calc(var(--h) * var(--heure)); right: 10px; color: var(--cd-encre-2); font-size: 12px; line-height: 1; translate: 0 -50%; font-variant-numeric: tabular-nums; }
+.cd-colonne-jour {
+  border-left: 1px solid var(--cd-trait);
+  border-bottom: 1px solid var(--cd-trait);
+  background: repeating-linear-gradient(to bottom, var(--cd-trait) 0 1px, transparent 1px var(--heure));
+}
+.cd-colonne-jour.cd-aujourdhui { background-color: var(--cd-surface-2); }
+
+.cd-colonne-jour .cd-carte {
+  position: absolute;
+  top: calc(var(--h) * var(--heure) + 2px);
+  left: calc(var(--couloir) * 100% / var(--couloirs) + 3px);
+  width: calc(100% / var(--couloirs) - 6px);
+  height: calc(var(--d) * var(--heure) - 3px);
+}
+
+.cd-maintenant { position: absolute; z-index: 2; top: calc(var(--h) * var(--heure)); right: 0; left: 0; height: 2px; background: var(--cd-accent); pointer-events: none; }
+.cd-maintenant::before { content: ""; position: absolute; top: -4px; left: -5px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+
+/* ── Carte d'un cours ── */
+
+.cd-carte {
+  --c: var(--cd-accent);
+  --c-encre: var(--cd-accent-encre);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: flex-start;
+  overflow: hidden;
+  width: 100%;
+  padding: 6px 10px 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--c) 0 4px, transparent 4px), color-mix(in srgb, var(--c) 17%, var(--cd-surface));
+  color: var(--cd-encre);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: linear-gradient(to right, var(--c) 0 4px, transparent 4px), color-mix(in srgb, var(--c) 28%, var(--cd-surface)); }
+  & > * { max-width: 100%; }
+}
+
+.cd-carte-haut { display: flex; flex-shrink: 0; gap: 0 6px; align-items: center; justify-content: space-between; width: 100%; }
+.cd-carte-haut .cd-puce { padding-block: 0; }
+.cd-carte-haut:empty { display: none; }
+.cd-heure { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .82; }
+.cd-carte-titre { overflow: hidden; max-width: 100%; flex-shrink: 0; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cd-carte-lieux { display: flex; gap: 0 12px; max-width: 100%; overflow: hidden; }
+.cd-carte-lieux:empty { display: none; }
+.cd-carte-info { display: flex; flex: none; gap: 5px; align-items: center; overflow: hidden; white-space: nowrap; opacity: .88; }
+.cd-carte-prof { flex: 0 1 auto; }
+html[data-cd-edt-densite="compact"] .cd-carte { gap: 0; padding-block: 2px; line-height: 1.22; }
+
+/* Colonne étroite : l'étiquette devient une icône, l'heure reste sur sa ligne. */
+.cd-colonne-jour { container-type: inline-size; }
+@container (width < 215px) {
+  .cd-carte-haut .cd-puce:has(svg) { gap: 0; padding: 1px 5px; font-size: 0; }
+}
+
+/* Cours de moins d'une heure : l'essentiel sur deux lignes. */
+.cd-court { padding-block: 3px; }
+.cd-court .cd-carte-lieux { display: none; }
+
+html[data-cd-edt-carte="plein"] .cd-carte { background: var(--c); color: var(--c-encre); }
+html[data-cd-edt-carte="plein"] .cd-carte:hover { background: color-mix(in srgb, var(--c) 86%, var(--cd-encre)); }
+html[data-cd-edt-carte="contour"] .cd-carte { padding: 5px 9px; border: 1.5px solid var(--c); background: var(--cd-surface); }
+html[data-cd-edt-carte="contour"] .cd-carte:hover { background: color-mix(in srgb, var(--c) 10%, var(--cd-surface)); }
+
+.cd-carte.cd-actuel { box-shadow: 0 0 0 2px var(--cd-accent); }
+html[data-cd-edt-passes="true"] .cd-carte.cd-passe:not(:hover, :focus-visible) { filter: saturate(.55); }
+html[data-cd-edt-passes="true"] .cd-carte.cd-passe:not(:hover, :focus-visible) > * { opacity: .62; }
+.cd-carte.cd-annule { --c: var(--cd-encre-2) !important; background: repeating-linear-gradient(-45deg, var(--cd-surface-2) 0 8px, var(--cd-surface) 8px 16px); color: var(--cd-encre-2); }
+.cd-carte.cd-annule .cd-carte-titre { text-decoration: line-through; }
+
+.cd-puce { display: inline-flex; flex-shrink: 0; gap: 4px; align-items: center; width: fit-content; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cd-puce-devoir { background: var(--cd-surface); color: var(--cd-encre); }
+.cd-puce-controle, .cd-puce-annule { background: #b42318; color: #fff; }
+.cd-puce-modifie { background: #ffd166; color: #3a2a00; }
+.cd-puce-faite { background: var(--cd-surface); color: var(--cd-hausse); }
+
+/* ── Liste et jour ── */
+
+.cd-liste { display: grid; grid-template-columns: repeat(var(--jours), minmax(150px, 1fr)); gap: 20px; }
+.cd-liste section, .cd-jour-cours { display: grid; gap: 6px; align-content: start; }
+.cd-liste .cd-jour-nom { align-content: start; min-height: 52px; padding-bottom: 6px; border-bottom: 1px solid var(--cd-trait); }
+.cd-pause, .cd-libre { margin: 0; padding: 6px 0; color: var(--cd-encre-2); font-size: 13px; }
+
+.cd-jours { display: flex; gap: 6px; margin-bottom: 16px; }
+.cd-jours button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  max-width: 130px;
+  min-height: 62px;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cd-surface-2);
+  color: var(--cd-encre);
+  cursor: pointer;
+
+  & span, & small { color: var(--cd-encre-2); font-size: 12px; }
+  & b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  &:hover { background: var(--cd-surface-3); }
+  &.cd-aujourdhui b { color: var(--cd-accent); }
+  &[aria-pressed="true"] { background: var(--cd-accent); color: var(--cd-accent-encre); }
+  &[aria-pressed="true"] :is(span, small, b) { color: inherit; }
+}
+
+.cd-jour-contenu { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+.cd-jour-cours { flex: 3 1 320px; }
+.cd-jour-cours .cd-carte { padding-block: 10px; }
+.cd-jour-devoirs { flex: 2 1 260px; }
+.cd-jour-devoirs h3 { margin: 0 0 10px; font-size: 16px; }
+.cd-devoirs { margin: 0; padding: 0; list-style: none; }
+.cd-devoirs li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--cd-trait); }
+.cd-devoirs li > div { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+.cd-devoirs li > div { flex-direction: column; align-items: flex-start !important; }
+.cd-devoirs .cd-lien { font-weight: 400; }
+.cd-devoir-fait b { color: var(--cd-encre-2); text-decoration: line-through; }
+
+/* ── Fiche de cours et cahier de textes ── */
+
+.cd-cahier { display: grid; gap: 12px; margin-bottom: 1.25rem; }
+.cd-cahier > p { margin: 0; }
+.cd-cahier section { padding: 16px; border: 0; border-radius: 12px; background: var(--cd-surface-2); }
+.cd-cahier header { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 10px; }
+.cd-cahier h3 { display: flex; gap: 8px; align-items: center; margin: 0; }
+.cd-cahier h3 svg { color: var(--cd-accent); }
+.cd-puce-note { background: var(--cd-surface-3); color: var(--cd-encre); font-weight: 500; }
+.cd-devoir-case { display: flex; gap: 10px; align-items: center; margin-left: auto; font-weight: 600; }
+label.cd-devoir-case { padding: 6px 12px; border-radius: 9px; background: var(--cd-surface); cursor: pointer; }
+label.cd-devoir-case .form-check-input { flex: none; width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.cd-devoir.cd-devoir-coche .cd-devoir-case { color: var(--cd-hausse); }
+.cd-devoir.cd-devoir-coche .cd-texte { color: var(--cd-encre-2); }
+.cd-devoir-erreur { margin: 0 0 10px; color: var(--cd-baisse); font-size: 14px; }
+.cd-texte { max-width: 70ch; margin: 0 0 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cd-pieces { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.cd-pieces li { display: flex; gap: 8px; align-items: center; }
+
+/* Devoir ouvert depuis l'emploi du temps, dans la page du site. */
+ed-cdt-eleve-taf-seance.cd-vise { display: block; border-radius: 12px; outline: 3px solid var(--cd-accent); outline-offset: -3px; }
+
+/* Repères des jours, dans les onglets et le calendrier. */
+.cd-jour-repere { display: inline-grid; flex: none; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
+.cd-jour-repere i { font-style: normal; }
+.cd-jour-repere-fait { background: var(--cd-hausse); color: var(--cd-surface); }
+.cd-jour-repere-reste { background: #db0079; color: #fff; }
+.cd-jour-repere-seance { color: var(--cd-encre-2); }
+.btn-primary > .cd-jour-repere-seance { color: inherit; }
+
+#cdtnavigation-calendar td[role="gridcell"] { position: relative; }
+#cdtnavigation-calendar td > .cd-jour-repere { position: absolute; z-index: 3; right: 0; min-width: 16px; height: 16px; box-shadow: 0 0 0 1.5px var(--cd-surface); cursor: pointer; }
+#cdtnavigation-calendar td > :is(.cd-jour-repere-fait, .cd-jour-repere-reste) { top: 0; }
+#cdtnavigation-calendar td > .cd-jour-repere-seance { right: auto; bottom: 0; left: 0; background: var(--cd-surface); color: var(--cd-accent); }
+.cd-legende-jours { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 12px 0 0; padding: 0; color: var(--cd-encre-2); font-size: 13px; list-style: none; }
+.cd-legende-jours li { display: flex; gap: 6px; align-items: center; }
+
+/* Le bouton imprimer reste à droite des onglets, au lieu de passer seul sur une ligne. */
+@media (min-width: 768px) {
+  ed-cdt-eleve .contenuafaire > .d-flex:has(> ed-cdt-eleve-onglets) { flex-wrap: nowrap !important; align-items: flex-start !important; }
+  ed-cdt-eleve .contenuafaire > .d-flex > ed-button-icon { flex: none; }
+}
+/* Chaque onglet garde la place de son contenu : sans cela, les jours se chevauchent. */
+ed-cdt-eleve-onglets .jours { scrollbar-width: thin; }
+ed-cdt-eleve-onglets .jours .onglet-jour { flex: 1 0 auto !important; min-width: max-content !important; padding-inline: 8px !important; }
+
+@media (max-width: 760px) {
+  .cd-edt-date h2 { order: -1; flex-basis: 100%; margin: 0; }
+  .cd-jours { overflow-x: auto; }
+  .cd-jours button { min-width: 58px; }
+}

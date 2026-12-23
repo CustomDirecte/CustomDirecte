@@ -1,0 +1,59 @@
+name: Un problème
+description: Quelque chose ne marche pas ou s'affiche mal
+title: "[BUG] "
+labels: ["BUG"]
+assignees: ["Bastian-Noel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de le signaler.
+        **Cache les noms et les notes sur tes captures** : cette page est publique.
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu vois, et ce que tu attendais.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le refaire ?
+      placeholder: |
+        1. J'ouvre la page Notes
+        2. Je clique sur…
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: Sur quelle page ?
+      options: [Notes, Calculateur du bac, Emploi du temps, Cahier de textes, Réglages ou thèmes, Menu, Autre]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de CustomDirecte
+      description: Clique sur l'icône de l'extension, la version est écrite sous son nom.
+      placeholder: 4.0.0
+    validations:
+      required: true
+  - type: input
+    id: pause
+    attributes:
+      label: Le menu de l'icône dit-il qu'une fonction est en pause ?
+      placeholder: "En pause, car EcoleDirecte a changé : …"
+  - type: input
+    id: navigateur
+    attributes:
+      label: Navigateur et système
+      placeholder: Chrome sur Windows 11
+  - type: checkboxes
+    id: essais
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: J'ai rechargé la page (F5).
+        - label: Le problème disparaît quand je coupe l'extension.

@@ -1,0 +1,161 @@
+/* Tableau des évaluations. Le site le dessine ; ici, sa mise en valeur. */
+
+/* ── Lignes ── */
+
+html:is([data-cd-modules~="lecture"], [data-cd-modules~="simulateur"]) table.releve {
+  td.notes > div { row-gap: 10px !important; column-gap: 6px !important; align-items: center; }
+
+  /* Une note est un chiffre posé sur la ligne, pas une case. */
+  button.note {
+    position: relative;
+    isolation: isolate;
+    min-width: 34px;
+    min-height: 30px;
+    padding: 3px 7px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+  }
+
+  button.note:hover { background: var(--cd-surface-3) !important; }
+}
+
+table.releve .nommatiere.cd-matiere {
+  width: fit-content;
+  margin: -1px -8px 1px;
+  padding: 0 8px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+
+  &:hover { background: var(--cd-surface-3); }
+  &:focus-visible { outline: 2px solid var(--cd-accent); outline-offset: 1px; }
+  &.cd-meilleure { border-color: var(--cd-accent); }
+}
+
+/* Style des sous-matières de l'onglet Moyennes, que le site ne charge pas dans Évaluations. */
+ed-eleve-evaluations td.discipline.sousmatiere { text-align: right; }
+ed-eleve-evaluations td.sousmatiere .nommatiere { font-size: 13px; }
+ed-eleve-evaluations td.sousmatiere .nommatiere.cd-matiere { margin-left: auto; }
+
+/* ── Couleurs ── */
+
+[data-cd-niveau="bas"] { --cd-n: var(--cd-n-bas); }
+[data-cd-niveau="moyen"] { --cd-n: var(--cd-n-moyen); }
+[data-cd-niveau="haut"] { --cd-n: var(--cd-n-haut); }
+[data-cd-niveau] { --cd-n-encre: var(--cd-n); --cd-n-fond: color-mix(in srgb, var(--cd-n) 13%, #fff); }
+
+html[data-darkreader-scheme="dark"] [data-cd-niveau] {
+  --cd-n-encre: color-mix(in oklab, var(--cd-n) 40%, white);
+  --cd-n-fond: color-mix(in oklab, var(--cd-n) 42%, var(--cd-fond-sombre, #181a1b));
+}
+
+td:is(.relevemoyenne, .moyenneeleve)[data-cd-niveau] > span:not(.cd-ajout) {
+  color: var(--cd-n-encre) !important;
+  font-weight: 600;
+}
+
+html[data-cd-lecture-moyennes="pastille"] td:is(.relevemoyenne, .moyenneeleve)[data-cd-niveau] > span:not(.cd-ajout) {
+  display: inline-block;
+  min-width: 48px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--cd-n-fond);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-effet { margin-left: 8px; display: inline-block; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cd-effet.cd-plus-haut { color: var(--cd-hausse); }
+.cd-effet.cd-plus-bas { color: var(--cd-baisse); }
+
+html table.releve button.note[data-cd-niveau] .valeur { color: var(--cd-n-encre) !important; }
+html[data-cd-lecture-notes="pastille"] table.releve button.note[data-cd-niveau]:not([data-cd-serie]) { background: var(--cd-n-fond) !important; }
+html[data-cd-lecture-notes="trait"] table.releve button.note[data-cd-niveau] { box-shadow: inset 0 -3px 0 -1px var(--cd-n-encre); }
+html[data-cd-lecture-notes="trait"] table.releve button.note[data-cd-niveau] .valeur { color: inherit !important; }
+
+/* ── Séries : une capsule derrière les notes qui se suivent ── */
+
+table.releve button.note[data-cd-serie] {
+  --cd-capsule: var(--cd-serie-passee);
+
+  &[data-cd-serie="encours"] { --cd-capsule: var(--cd-serie); }
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px -3.5px; /* rejoint la voisine, au milieu de l'espace */
+    background: var(--cd-capsule);
+  }
+
+  &:is([data-cd-place="debut"], [data-cd-place="seule"])::before { left: -1px; border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+  &:is([data-cd-place="fin"], [data-cd-place="seule"])::before { right: -1px; border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+
+  & .valeur, & .valeur * { color: var(--cd-serie-passee-encre) !important; }
+  &[data-cd-serie="encours"] :is(.valeur, .valeur *) { color: var(--cd-serie-encre) !important; }
+  &[data-cd-serie="encours"] .valeur { font-weight: 600; }
+  &:hover { background: transparent !important; }
+  &:hover::before { filter: brightness(.95); }
+}
+
+/* ── Notes simulées et nouvelles ── */
+
+table.releve button.note.cd-simulee {
+  background: var(--cd-surface-3) !important;
+
+  & .valeur { font-style: italic; }
+  &:not([data-cd-serie]) .valeur { color: var(--cd-accent) !important; }
+  &[data-cd-serie] { background: transparent !important; }
+}
+
+table.releve button.note.cd-nouvelle::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: -5px;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--cd-accent);
+}
+
+table.releve button.note.cd-nouvelle[data-cd-serie="encours"]::after { background: var(--cd-serie); filter: brightness(.82); }
+
+/* ── Boutons ── */
+
+.cd-bouton-icone.cd-plus { width: 30px; height: 30px; border-radius: 9px; background: var(--cd-surface-2); color: var(--cd-accent); }
+.cd-bouton-icone.cd-plus:hover { background: var(--cd-accent); color: var(--cd-accent-encre); }
+.cd-bouton-icone.cd-retirer { width: 26px; height: 26px; }
+
+@media (hover: hover) {
+  html[data-cd-simulateur-bouton="survol"] tr:not(:hover, :focus-within) .cd-plus { opacity: 0; }
+}
+
+.cd-glissable { cursor: grab; }
+.cd-glissable:active { cursor: grabbing; }
+
+/* ── Barre d'outils ── */
+
+/* À droite des périodes, sur la même ligne si la place suffit. */
+ed-tabs:has(> .cd-barre) { flex-flow: row wrap !important; align-items: center; column-gap: 1rem; }
+ed-tabs:has(> .cd-barre) > ed-tab-panel { flex: 0 0 100%; min-width: 0; }
+
+.cd-barre { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.cd-outil-simulations { display: flex; gap: 10px; align-items: center; margin-right: 6px; cursor: pointer; }
+.cd-outil-simulations[hidden] { display: none; }
+.cd-outils-fin { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.cd-outil-bac { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+.cd-outil-bac[hidden] { display: none; }
+
+/* ── Mode discret ── */
+
+html.cd-flou :is(table.releve button.note .valeur, td.relevemoyenne > span, td.moyenneeleve > span, table.relevemoyenne td:not(.discipline), .moyennegenerale-valeur, .moyennegenerale-eleve-valeur, .cd-secret) {
+  filter: blur(7px);
+  transition: filter .12s;
+}
+html.cd-flou :is(table.releve button.note:is(:hover, :focus-visible) .valeur, td:hover > span, table.relevemoyenne td:hover, .moyennegenerale-valeur:hover, .moyennegenerale-eleve-valeur:hover, .cd-secret:is(:hover, :focus-within)) { filter: none; }
+
+/* L'effet sur la générale reste à côté de la moyenne : la ligne ne grandit pas. */
+table.releve td.relevemoyenne:has(.cd-effet) { white-space: nowrap; }

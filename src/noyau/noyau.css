@@ -1,0 +1,245 @@
+/* Éléments communs aux écrans de l'extension. Ils prennent les couleurs du site, donc celles du thème. */
+
+:root {
+  --cd-accent: var(--ed-primary, #7c3aed);
+  --cd-accent-encre: #fff;
+  --cd-surface: #fff;
+  --cd-surface-2: color-mix(in srgb, var(--cd-accent) 5%, #fff);
+  --cd-surface-3: color-mix(in srgb, var(--cd-accent) 12%, #fff);
+  --cd-encre: #16181d;
+  --cd-encre-2: #555c69;
+  --cd-trait: color-mix(in srgb, var(--cd-accent) 14%, #e3e6eb);
+  --cd-hausse: #15803d;
+  --cd-baisse: #c2410c;
+  --cd-serie: #ffa726;
+  --cd-serie-encre: #3a1d00;
+  --cd-serie-passee: #e6e8ec;
+  --cd-serie-passee-encre: #2b2f36;
+  --cd-rayon: var(--cd-angle, 14px);
+}
+
+/* Dark Reader ne lit pas les styles d'une extension : le mode sombre se choisit ici. */
+html[data-darkreader-scheme="dark"] {
+  --cd-accent: color-mix(in oklab, var(--ed-primary, #7c3aed) 62%, white);
+  --cd-accent-encre: #10131a;
+  --cd-surface: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 5%);
+  --cd-surface-2: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 9%);
+  --cd-surface-3: color-mix(in oklab, var(--cd-accent) 24%, var(--cd-fond-sombre, #181a1b));
+  --cd-encre: var(--cd-texte-sombre, #e8e6e3);
+  --cd-encre-2: color-mix(in oklab, var(--cd-texte-sombre, #e8e6e3) 68%, var(--cd-fond-sombre, #181a1b));
+  --cd-trait: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 18%);
+  --cd-hausse: #4ade80;
+  --cd-baisse: #fdba74;
+  --cd-serie-passee: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 20%);
+  --cd-serie-passee-encre: #f1f3f6;
+}
+
+.cd-icone { flex: none; }
+
+.cd-bouton-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cd-encre-2);
+  cursor: pointer;
+
+  &:hover { background: var(--cd-surface-3); color: var(--cd-encre); }
+  &[aria-pressed="true"] { background: var(--cd-surface-3); color: var(--cd-accent); }
+  &[hidden] { display: none; }
+}
+
+:is(.cd-bouton-icone, .cd-segments button, .cd-pastille, .cd-curseur, .cd-nuancier summary, .cd-details summary):focus-visible {
+  outline: 2px solid var(--cd-accent);
+  outline-offset: 2px;
+}
+
+.cd-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--cd-surface-3);
+
+  & button {
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--cd-encre);
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover { background: color-mix(in srgb, var(--cd-surface) 55%, transparent); }
+    &[aria-pressed="true"] { background: var(--cd-surface); color: var(--cd-accent); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 18%); }
+  }
+}
+
+.cd-aide { margin: 0; color: var(--cd-encre-2); font-size: 13px; line-height: 1.45; }
+.cd-aide:empty { display: none; }
+
+.cd-details { margin-top: 1.25rem; }
+.cd-details summary { width: fit-content; margin-bottom: .75rem; color: var(--cd-accent); font-weight: 600; cursor: pointer; }
+
+/* ── Interrupteur ── */
+
+.cd-interrupteur {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--cd-encre-2);
+  border-radius: 24px;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--cd-encre-2);
+    transition: transform .15s, background-color .15s;
+  }
+
+  &:checked { border-color: var(--cd-accent); background: var(--cd-accent); }
+  &:checked::before { background: var(--cd-accent-encre); transform: translateX(18px) scale(1.25); }
+  &:disabled { opacity: .45; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--cd-accent); outline-offset: 2px; }
+}
+
+/* ── Volet : la page reste utilisable à côté ── */
+
+modal-container:has(> .cd-volet) {
+  overflow: hidden !important;
+  background: none !important;
+  pointer-events: none;
+
+  .cd-volet {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(var(--cd-volet, 460px), 100%);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .modal-content {
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--cd-surface);
+    color: var(--cd-encre);
+    box-shadow: -1px 0 0 var(--cd-trait), -12px 0 32px rgb(0 0 0 / 10%);
+    pointer-events: auto;
+  }
+
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--cd-trait); }
+  .modal-title { color: var(--cd-encre); font-size: 20px; font-weight: 600; }
+  .modal-body { padding: 0 20px 20px; }
+  .modal-footer { padding: 12px 20px; border-top: 1px solid var(--cd-trait); }
+}
+
+/* Le site bloque le défilement de la page tant qu'une fenêtre est ouverte. */
+body.modal-open:has(.cd-volet):not(:has(modal-container ~ modal-container)) { padding-right: 0 !important; overflow: auto !important; }
+
+/*
+ * Une marge et non un padding : à chaque fenêtre, le site mémorise le padding de la page puis le remet.
+ * Il garderait la largeur du volet après sa fermeture.
+ */
+@media (min-width: 1200px) {
+  body:has(.cd-volet):not(:has(.cd-reglages)) { margin-right: var(--cd-volet, 0px) !important; }
+}
+
+/* Les réglages sont plus larges : ils ne poussent la page que s'il lui reste de la place. */
+@media (min-width: 1500px) {
+  body:has(.cd-reglages) { margin-right: var(--cd-volet, 0px) !important; }
+}
+
+/* ── Choix d'une couleur ── */
+
+.cd-selecteur { display: grid; gap: 10px; }
+
+.cd-pastilles { display: grid; grid-template-columns: repeat(8, 28px); gap: 8px; }
+
+.cd-pastille {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 40%);
+  cursor: pointer;
+
+  & svg { visibility: hidden; }
+  &:hover { transform: scale(1.12); }
+  &[aria-pressed="true"] { outline: 2px solid var(--cd-accent); outline-offset: 2px; }
+  &[aria-pressed="true"] svg { visibility: visible; }
+}
+
+.cd-selecteur-bas { display: flex; gap: 8px; align-items: flex-start; }
+.cd-nuancier { flex: 1; min-width: 0; }
+
+.cd-nuancier summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker { display: none; }
+}
+
+.cd-apercu { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / 40%); }
+.cd-nuancer { color: var(--cd-accent); font-weight: 600; }
+.cd-nuances { display: grid; gap: 10px; max-width: 320px; padding: 8px 0 4px; }
+.cd-nuance { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+
+.cd-curseur {
+  height: 14px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--piste);
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 35%);
+  appearance: none;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 1px 4px rgb(0 0 0 / 35%);
+    appearance: none;
+  }
+}
+
+.cd-code-ligne { display: flex; gap: 8px; align-items: center; }
+.cd-code-ligne .form-control.cd-code { width: 8.5rem; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.cd-interrupteur, .cd-interrupteur::before) { transition: none; }
+  .cd-pastille:hover { transform: none; }
+}

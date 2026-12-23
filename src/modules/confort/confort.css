@@ -1,0 +1,34 @@
+/* Gagner de la place. */
+
+html[data-cd-place-pied="false"] ed-footer { display: none !important; }
+
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun { height: 44px; min-height: 0; padding-block: 0; transition: margin-top .2s ease-out; }
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun img { width: auto; max-height: 24px; }
+html[data-cd-place-entete="retractable"].cd-descend #header-commun:not(:focus-within) { margin-top: -44px; }
+@media (prefers-reduced-motion: reduce) { #header-commun { transition: none !important; } }
+
+
+html:is([data-cd-place-titre="reduit"], [data-cd-place-titre="masque"]) #main .entete-page { padding-block: 10px 8px; }
+html[data-cd-place-titre="reduit"] #main .entete-page h1 { font-size: 1.35rem; line-height: 1.3; }
+
+/* Masqué à l'œil seulement : un lecteur d'écran annonce toujours la page. */
+html[data-cd-place-titre="masque"] #main .entete-page h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-cd-place-titre="masque"] #main .entete-page:not(:has(button, a, select, input)) { padding-block: 6px 0; }
+
+html:is([data-cd-place-titre="reduit"], [data-cd-place-titre="masque"]) #main .double-padding.ed-container { padding-top: 6px; }
+
+html[data-cd-place-tableaux="compacte"] #main .table > :not(caption) > * > * { padding-block: 5px; }
+html[data-cd-place-tableaux="mini"] #main .table > :not(caption) > * > * { padding-block: 2px; font-size: 13px; }
+html[data-cd-place-professeurs="false"] #main table.releve .professeur { display: none; }
+
+/* Barre fine : le bouton du compte suit la hauteur de la barre. */
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun .avatar-dropdown { padding-block: 2px !important; min-height: 0; }
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun ul { margin-block: 0; }
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun .avatar-dropdown .avatar-img { width: 32px; height: 32px; }
+html:is([data-cd-place-entete="fine"], [data-cd-place-entete="retractable"]) #header-commun .avatar-dropdown { height: 38px; overflow: hidden; line-height: 1.2; }

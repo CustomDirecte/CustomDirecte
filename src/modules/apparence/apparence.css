@@ -1,0 +1,178 @@
+/*
+ * Thème : ce que les variables CSS du site ne suffisent pas à changer.
+ *
+ * `theme.js` remplace les variables CSS du site. Ici, seulement ce que le site écrit en dur.
+ * `data-cd-theme` liste les réglages actifs : sans réglage, aucune de ces règles ne s'applique.
+ */
+
+/* Couleurs : composants restés en bleu, même dans l'espace élève violet. */
+
+html[data-cd-theme~="couleur"] {
+  .nav-pills { --bs-nav-pills-link-active-bg: var(--ed-primary); }
+  .progress, .progress-stacked { --bs-progress-bar-bg: var(--ed-primary); }
+  .form-range::-webkit-slider-thumb { background-color: var(--ed-primary); }
+
+  .pagination {
+    --bs-pagination-active-bg: var(--ed-primary);
+    --bs-pagination-active-border-color: var(--ed-primary);
+  }
+
+  .list-group {
+    --bs-list-group-active-bg: var(--ed-primary);
+    --bs-list-group-active-border-color: var(--ed-primary);
+  }
+
+  .dhx_cal_container.emploidutemps-global {
+    --dhx-scheduler-base-colors-primary: var(--ed-primary);
+    --dhx-scheduler-base-colors-primary-active: var(--ed-primary);
+  }
+}
+
+/* Angles */
+
+html[data-cd-theme~="angles"] {
+  .btn { --bs-btn-border-radius: var(--ed-btn-border-radius); }
+  .ed-card { border-radius: var(--cd-angle); }
+  .form-control, .form-select { border-radius: var(--ed-input-border-radius); }
+  .ed-menu-list-wrapper { border-top-left-radius: var(--cd-angle); }
+
+  .block-item .item-menu:is(.item-actif, :focus) { border-radius: calc(var(--cd-angle) * .75); }
+
+  .card {
+    --bs-card-border-radius: var(--cd-angle);
+    --bs-card-inner-border-radius: max(0px, var(--cd-angle) - 1px);
+  }
+
+  .modal {
+    --bs-modal-border-radius: var(--ed-border-radius-container);
+    --bs-modal-inner-border-radius: max(0px, var(--ed-border-radius-container) - 1px);
+  }
+}
+
+/* Ombres */
+
+html[data-cd-theme~="ombres"] :is(.card, .ed-card, .modal-content) { box-shadow: var(--cd-ombre); }
+
+/* Texte */
+
+html[data-cd-theme~="police"] .btn { --bs-btn-font-family: var(--cd-police); }
+html[data-cd-theme~="taille"] { font-size: var(--cd-taille); }
+
+/* Espacements */
+
+html[data-cd-theme~="espacement"] {
+  .ed-menu-list { row-gap: calc(12px * var(--cd-espace)); }
+  .ed-card { padding: calc(1.5rem * var(--cd-espace)) calc(2.5rem * var(--cd-espace)); }
+  .table > :not(caption) > * > * { padding-block: calc(.5rem * var(--cd-espace)); }
+  .modal { --bs-modal-padding: calc(2rem * var(--cd-espace)); }
+
+  .card {
+    --bs-card-spacer-y: calc(1.5rem * var(--cd-espace));
+    --bs-card-spacer-x: calc(1rem * var(--cd-espace));
+  }
+}
+
+/* Fenêtres : classes posées à la création par `theme.js`. */
+
+.modal-dialog.cd-entete-couleur .modal-header {
+  background: var(--ed-surface-color-primary-gradient);
+
+  :is(h1, h2, h3, h4, h5, .modal-title) { color: #fff !important; }
+  .btn-close { filter: invert(1) grayscale(1) brightness(2); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrée : une animation. Sortie : la transition du site, qui retire la fenêtre au bout de 300 ms. */
+  .modal.show .modal-dialog:is(.cd-anim-fondu, .cd-anim-zoom, .cd-anim-glisser, .cd-anim-rebond) {
+    animation: var(--cd-duree, 300ms) ease-out backwards;
+  }
+
+  .modal.show .modal-dialog.cd-anim-fondu { animation-name: cd-fondu; }
+  .modal.show .modal-dialog.cd-anim-zoom { animation-name: cd-zoom; }
+  .modal.show .modal-dialog.cd-anim-glisser { animation-name: cd-glisser; }
+
+  .modal.show .modal-dialog.cd-anim-rebond {
+    animation-name: cd-rebond;
+    animation-timing-function: cubic-bezier(.34, 1.8, .64, 1);
+  }
+
+  .modal.fade:not(.show) .modal-dialog.cd-anim-fondu { transform: none; }
+  .modal.fade:not(.show) .modal-dialog:is(.cd-anim-zoom, .cd-anim-rebond) { transform: scale(.85); }
+  .modal.fade:not(.show) .modal-dialog.cd-anim-glisser { transform: translateX(60px); }
+
+  /* Menu, boutons et pages */
+  html[data-cd-theme~="animations-douces"] {
+    .ed-menu-list > li { transition: translate .2s ease-out; }
+    .ed-menu-list > li:hover { translate: 4px 0; }
+    .btn { transition: translate .15s ease-out, background-color .15s, border-color .15s, color .15s; }
+    .btn:hover:not(:disabled) { translate: 0 -2px; }
+    #main > router-outlet + * { animation: cd-fondu .3s ease-out; }
+  }
+}
+
+/* Durée presque nulle plutôt que « none » : le site attend parfois la fin d'une transition. */
+html[data-cd-theme~="animations-aucune"] :not([class*="spin"], [class*="spin"] *) {
+  transition-duration: .01ms !important;
+  animation-duration: .01ms !important;
+}
+
+@keyframes cd-fondu { from { opacity: 0; } }
+@keyframes cd-zoom { from { opacity: 0; transform: scale(.85); } }
+@keyframes cd-rebond { from { opacity: 0; transform: scale(.7); } }
+@keyframes cd-glisser { from { opacity: 0; transform: translateX(60px); } }
+
+/* Mode sombre réglé par Dark Reader : l'aperçu des couleurs doit rester vrai. */
+html[data-cd-theme~="mode"] { color-scheme: light dark; }
+
+/* ── Menu et barre du haut ── */
+
+html:is([data-cd-theme~="menu-couleur"], [data-cd-theme~="menu-sombre"]) #container-menu {
+  --cd-fond-menu: var(--ed-primary-dark);
+  background: var(--cd-fond-menu) !important;
+
+  .ed-menu-list-wrapper, .ed-menu, .ed-menu-wrapper, .ed-menu-list, .ed-espace-title { background: transparent !important; }
+  .item-menu:not(.item-actif), .ed-espace-title, .ed-espace-title *, .btn-menu-replier { color: #fff !important; }
+  .item-menu:not(.item-actif):hover { background: #fff2 !important; }
+}
+
+html[data-cd-theme~="menu-sombre"] #container-menu { --cd-fond-menu: #1b1d29; }
+
+html:is([data-cd-theme~="barre-couleur"], [data-cd-theme~="barre-sombre"]) #header #header-commun {
+  --cd-fond-barre: var(--ed-primary-dark);
+  border-color: transparent;
+  background: var(--cd-fond-barre);
+
+  &, .nom-etb-container, .header-libelle, .nav-item > *, .nav-item button, .nav-item button * { color: #fff !important; }
+  .brand-logo-container img { filter: brightness(0) invert(1); }
+}
+
+html[data-cd-theme~="barre-sombre"] #header #header-commun { --cd-fond-barre: #1b1d29; }
+
+/* ── Fond, cadres et texte ── */
+
+html[data-cd-theme~="motif-points"] body { background-image: radial-gradient(color-mix(in srgb, var(--ed-primary) 22%, transparent) 1px, transparent 1.5px); background-size: 18px 18px; }
+html[data-cd-theme~="motif-grille"] body { background-image: linear-gradient(color-mix(in srgb, var(--ed-primary) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ed-primary) 10%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
+html[data-cd-theme~="motif-degrade"] body { background-image: linear-gradient(160deg, color-mix(in srgb, var(--ed-primary) 18%, transparent), transparent 60%); background-attachment: fixed; }
+
+html[data-cd-theme~="carte"]:not([data-darkreader-scheme="dark"]) {
+  --cd-surface: var(--cd-carte);
+  :is(.container-bg, .ed-card, .card, .modal-content) { background-color: var(--cd-carte) !important; }
+  .table { --bs-table-bg: var(--cd-carte); }
+}
+
+html[data-cd-theme~="texte"]:not([data-darkreader-scheme="dark"]) {
+  --cd-encre: var(--cd-texte);
+  :is(#main, .modal-content) :is(p, li, td, dd, label, h1, h2, h3, h4) { color: var(--cd-texte); }
+}
+
+html[data-cd-theme~="bordures-aucune"] :is(.container-bg, .ed-card, .card, .table > :not(caption) > * > *) { border-color: transparent !important; }
+html[data-cd-theme~="bordures-marquees"] :is(.container-bg, .ed-card, .card) { border: 2px solid var(--ed-primary) !important; }
+html[data-cd-theme~="rayures"] #main .table > tbody > tr:nth-child(even) > td { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--ed-primary) 5%, transparent); }
+
+/* ── Confort de lecture ── */
+
+html[data-cd-theme~="interligne"] :is(#main, .modal-body) :is(p, li, td, dd) { line-height: var(--cd-interligne); }
+html[data-cd-theme~="lettres"] body { letter-spacing: var(--cd-lettres); }
+html[data-cd-theme~="graisse"] body { font-weight: var(--cd-graisse); }
+html[data-cd-theme~="liens"] :is(#main, .modal-body) a:not(.btn, .nav-link) { text-decoration: underline; text-underline-offset: 2px; }
+html[data-cd-theme~="focus"] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #d97706 !important; outline-offset: 2px !important; }

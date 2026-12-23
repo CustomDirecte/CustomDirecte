@@ -1,50 +1,57 @@
 {
-  "name": "CustomDirecte",
-  "description": "Ajoute de nouvelles options sur EcoleDirecte ! Afficher votre moyenne générale, personnaliser l'interface...",
+  "name": "CustomDirecte DEV",
+  "description": "Version de développement de CustomDirecte, avec des données fictives. Ne pas publier.",
   "author": "Bastian NOEL",
-  "version": "30.0.3",
-  "version_name": "3.0.3",
+  "homepage_url": "https://github.com/CustomDirecte/CustomDirecte",
+  "version": "40.0.0",
+  "version_name": "4.0.0",
   "manifest_version": 3,
-  "devtools_page": "/pages/popup/interface.html",
-  "permissions": ["storage", "sidePanel"],
-  "host_permissions": [
-    "*://*.ecoledirecte.com/*"
-  ],
-  "action": {
-    "default_title": "CustomDirecte",
-    "default_icon": {
-      "16": "/icons/EcoleDirecte/default/icon16.png",
-      "32": "/icons/EcoleDirecte/default/icon32.png",
-      "48": "/icons/EcoleDirecte/default/icon48.png",
-      "128": "/icons/EcoleDirecte/default/icon128.png"
+  "minimum_chrome_version": "123",
+  "icons": { "16": "icones/icon16.png", "32": "icones/icon32.png", "48": "icones/icon48.png", "128": "icones/icon128.png" },
+  "action": { "default_title": "CustomDirecte", "default_popup": "popup/popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "noyau/calcul.js", "noyau/outils.js", "noyau/etat.js", "noyau/icones.js", "noyau/modules.js", "noyau/couleurs.js",
+        "api/contrat.js", "api/greffe.js", "api/connexion.js", "api/affichage.js", "api/routeur.js", "api/serveur.js",
+        "api/fenetres.js", "api/menu.js", "api/notes.js", "api/cahier.js", "api/emploi-du-temps.js", "api/graphiques.js",
+        "noyau/formulaires.js", "noyau/selecteur.js"
+      ],
+      "css": ["noyau/noyau.css"]
+    },
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "lib/darkreader.js", "reglages/blocs.js", "reglages/tri-menu.js", "modules/apparence/theme.js", "modules/confort/confort.js",
+        "modules/notes/simulations.js", "modules/notes/donnees.js", "modules/notes/analyse.js", "modules/notes/nouveautes.js",
+        "modules/notes/formulaires.js", "modules/notes/graphes.js", "modules/notes/resume.js", "modules/notes/tableau.js",
+        "modules/notes/barre.js", "modules/notes/onglets.js", "modules/notes/graphiques.js",
+        "modules/bac/calcul.js", "modules/bac/matieres.js", "modules/bac/bac.js",
+        "modules/cours/calcul.js", "modules/cours/couleurs.js", "modules/cours/detail.js", "modules/cours/edt.js", "modules/cours/seances.js",
+        "reglages/themes.js", "reglages/champs.js",
+        "reglages/page-apparence.js", "reglages/page-donnees.js", "reglages/reglages.js", "reglages/accueil.js"
+      ],
+      "css": [
+        "modules/apparence/apparence.css", "modules/confort/confort.css", "modules/notes/tableau.css", "modules/notes/analyse.css",
+        "modules/notes/graphiques.css", "modules/bac/bac.css", "modules/cours/cours.css", "reglages/reglages.css"
+      ]
+    },
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": ["demo/donnees.js", "demo/demo.js"],
+      "css": ["demo/demo.css"]
+    },
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "js": ["popup/pont.js", "dev/capture.js", "dev/outils.js"]
     }
-  },
-  "side_panel": {
-    "default_path": "/pages/bac/sidebar.html"
-  },
-  "icons": {
-    "16": "/icons/EcoleDirecte/default/icon16.png",
-    "32": "/icons/EcoleDirecte/default/icon32.png",
-    "48": "/icons/EcoleDirecte/default/icon48.png",
-    "128": "/icons/EcoleDirecte/default/icon128.png"
-  },
-  "content_scripts": [{
-    "matches": ["*://*.ecoledirecte.com/*"],
-    "run_at": "document_start",
-    "all_frames": true,
-    "js": ["/scripts/browser.js", "/scripts/log.js", "/core/settings/settings.js", "/core/settings/parameters.js", "/utils/math.js", "/utils/notesStorage.js", "/scripts/main.js", "/modules/customizationModule.js", "/modules/sidebarModule.js", "/modules/noteTableModule.js", "/modules/popups/campaigns.js", "/modules/popupManager.js"],
-    "css": ["/styles/notesTable.css", "/styles/sidebar.css", "/styles/customizationButton.css", "/styles/popups.css"]
-  }, {
-    "matches": ["*://*.ecoledirecte.com/*"],
-    "run_at": "document_start",
-    "world": "MAIN",
-    "js": ["/modules/popupConsoleBridge.js"]
-  }],
-  "web_accessible_resources": [{
-    "resources": ["/styles/customizations.css", "/pages/popup/interface.html", "/pages/popup/interfaces/classic/templates.html", "/pages/popup/interfaces/legacy/templates.html", "/pages/popup/interfaces/legacy/interface.css", "/pages/bac/sidebar.html", "/scripts/darkreader.js", "/scripts/tippy.js", "/styles/default.css", "/icons/EcoleDirecte/default/icon.svg", "/icons/EcoleDirecte/default.ico", "/icons/EcoleDirecte/magenta.ico", "/videos/*"],
-    "matches": ["*://*.ecoledirecte.com/*"]
-  }],
-  "background": {
-    "service_worker": "/scripts/background.js"
-  }
+  ]
 }

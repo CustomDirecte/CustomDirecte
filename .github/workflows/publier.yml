@@ -1,0 +1,40 @@
+# Un tag « v4.0.0 » vérifie le code, construit la version publique et crée la release,
+# avec les notes écrites dans CHANGELOG.md.
+name: Publier
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    uses: ./.github/workflows/verifier.yml
+
+  release:
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Notes de version
+        run: node outils/notes-de-version.cjs "$GITHUB_REF_NAME" > notes.md
+      - name: Construire l'archive
+        run: |
+          npm run construire
+          cd dist/customdirecte
+          zip -qr "../customdirecte-${GITHUB_REF_NAME#v}.zip" .
+          cd .. && sha256sum *.zip > SHA256SUMS.txt
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt \
+            --verify-tag --latest --title "CustomDirecte ${GITHUB_REF_NAME#v}" --notes-file notes.md

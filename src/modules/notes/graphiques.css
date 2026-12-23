@@ -1,0 +1,57 @@
+/* Graphiques du site dessinés en `styledMode` : Highcharts ne pose que des classes, tout le style est ici. */
+
+#encart-graphiques highcharts-chart.cd-hc, highcharts-chart.cd-hc { display: block; width: 100%; max-width: 980px; margin-inline: auto; }
+.cd-hc .highcharts-container { position: relative; z-index: 0; width: 100%; height: 100%; overflow: hidden; font-family: inherit; line-height: normal; text-align: left; }
+/* Textes pour lecteurs d'écran : sans `styledMode`, Highcharts les cachait lui-même. */
+.cd-hc .highcharts-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cd-hc :is(.highcharts-a11y-proxy-element, .highcharts-a11y-proxy-group button) { padding: 0; border: 0; background: none; opacity: 0; }
+.cd-hc .highcharts-root { display: block; font-size: 13px; }
+.cd-hc text { fill: var(--cd-encre); stroke-width: 0; }
+.cd-hc :is(.highcharts-background, .highcharts-plot-background, .highcharts-plot-border, .highcharts-legend-box, .highcharts-label-box, .highcharts-pane) { fill: none; stroke: none; }
+
+.cd-hc .highcharts-grid-line { fill: none; stroke: var(--cd-g-grille); stroke-width: 1; }
+.cd-hc :is(.highcharts-axis-line, .highcharts-tick) { fill: none; stroke: var(--cd-g-grille); }
+.cd-hc .highcharts-xaxis-grid .highcharts-grid-line { stroke-width: 0; }
+.cd-hc .cd-hc-radar .highcharts-xaxis-grid .highcharts-grid-line { stroke-width: 1; }
+.cd-hc .cd-hc-radar .highcharts-axis-line { stroke: none; }
+.cd-hc .highcharts-axis-labels text { fill: var(--cd-encre-2); font-size: 12px; }
+.cd-hc .highcharts-xaxis-labels text { fill: var(--cd-encre); font-size: 13.5px; }
+.cd-hc .cd-hc-milieu { fill: none; stroke: var(--cd-g-neutre); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.cd-hc .highcharts-crosshair { fill: none; stroke: var(--cd-g-neutre); stroke-width: 1; }
+.cd-hc .highcharts-crosshair-category { stroke: var(--cd-accent); stroke-opacity: .07; }
+
+.cd-hc .highcharts-legend-item { cursor: pointer; }
+.cd-hc .highcharts-legend-item > text { font-size: 13.5px; }
+.cd-hc .highcharts-legend-item-hidden * { fill: var(--cd-g-neutre) !important; stroke: none; text-decoration: line-through; }
+
+.cd-hc .highcharts-graph { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cd-hc .highcharts-area { stroke-width: 0; fill-opacity: .16; }
+/* Une matière n'est pas la suite de la précédente : pas de trait entre elles. */
+.cd-hc .cd-hc-points .highcharts-graph { stroke: none; }
+.cd-hc .highcharts-tracker-line { fill: none; stroke: transparent; stroke-width: 22; }
+.cd-hc .highcharts-tracker-area { fill: transparent; stroke-width: 0; }
+.cd-hc .highcharts-halo { fill-opacity: .2; stroke-width: 0; }
+.cd-hc .highcharts-series-inactive { opacity: 1; }
+
+.cd-hc .cd-hc-moi { fill: var(--cd-g-plus); stroke: var(--cd-g-plus); }
+.cd-hc .cd-hc-moi .highcharts-point { stroke: var(--cd-surface); stroke-width: 2; }
+.cd-hc .cd-hc-classe { fill: var(--cd-encre-2); stroke: var(--cd-encre-2); }
+.cd-hc .cd-hc-classe .highcharts-graph { stroke-width: 2; stroke-dasharray: 5 4; }
+.cd-hc .cd-hc-classe .highcharts-point { stroke: var(--cd-surface); stroke-width: 1.5; }
+.cd-hc .cd-hc-etendue { fill: color-mix(in srgb, var(--cd-g-neutre) 34%, var(--cd-surface)); stroke: none; }
+.cd-hc .highcharts-data-label text { fill: var(--cd-encre); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--cd-surface); stroke-width: 3px; }
+
+.cd-hc .cd-hc-parts .highcharts-point { stroke: var(--cd-surface); stroke-width: 2; }
+.cd-hc .cd-hc-parts .highcharts-color-0 { fill: var(--cd-hc-0); }
+.cd-hc .cd-hc-parts .highcharts-color-1 { fill: var(--cd-hc-1); }
+.cd-hc .cd-hc-parts .highcharts-color-2 { fill: var(--cd-hc-2); }
+.cd-hc .cd-hc-parts .highcharts-color-3 { fill: var(--cd-hc-3); }
+.cd-hc .cd-hc-parts .highcharts-data-label-connector { fill: none; stroke: var(--cd-g-neutre); }
+
+.cd-hc .highcharts-tooltip { pointer-events: none; white-space: nowrap; }
+.cd-hc .highcharts-tooltip-box { fill: var(--cd-encre); fill-opacity: 1; stroke: none; }
+.cd-hc .highcharts-tooltip text { fill: var(--cd-surface); font-size: 13px; }
+.cd-hc .highcharts-tooltip b, .cd-hc .highcharts-tooltip .highcharts-strong { font-weight: 700; }
+.cd-hc .highcharts-selection-marker { fill: var(--cd-accent); fill-opacity: .15; }
+.cd-hc .highcharts-button-box { fill: var(--cd-surface-3); stroke: none; }
+.cd-hc .highcharts-button { cursor: pointer; }

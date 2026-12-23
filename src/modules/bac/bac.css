@@ -1,0 +1,69 @@
+/* Calculateur du bac. */
+
+.cd-bac { --p: var(--cd-encre-2); }
+.cd-bac p { margin: 0; }
+
+/* Le résultat reste visible pendant qu'on remplit les cases. */
+.cd-bac-resultat { position: sticky; z-index: 2; top: 0; margin-inline: -20px; padding: 14px 20px 12px; border-bottom: 1px solid var(--cd-trait); background: var(--cd-surface); }
+
+.cd-bac-score { display: flex; gap: 2px; align-items: baseline; }
+.cd-bac-score strong { font-size: 46px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cd-bac-score span { color: var(--cd-encre-2); font-size: 18px; }
+.cd-bac-score b { margin-left: 14px; font-size: 18px; }
+
+.cd-jauge { position: relative; height: 34px; margin: 8px 0 6px; }
+.cd-jauge-piste { position: relative; display: flex; gap: 2px; height: 12px; }
+.cd-jauge-piste span { background: var(--cd-surface-3); }
+.cd-jauge-piste span[data-actif="true"] { background: var(--cd-accent); }
+.cd-jauge-piste span:first-child { border-radius: 6px 0 0 6px; }
+.cd-jauge-piste span:nth-last-child(1 of span) { border-radius: 0 6px 6px 0; }
+.cd-jauge-piste i { position: absolute; top: -4px; width: 4px; height: 20px; border-radius: 4px; background: var(--cd-encre); box-shadow: 0 0 0 2px var(--cd-surface); translate: -50% 0; }
+.cd-jauge > small { position: absolute; top: 17px; color: var(--cd-encre-2); font-size: 12px; translate: -50% 0; }
+
+/* Parcours : libellé à gauche, choix à droite. */
+.cd-bac-parcours { display: grid; gap: 12px; padding: 16px 0 20px; }
+.cd-bac-reglage { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.cd-bac-reglage small { grid-column: 2; color: var(--cd-encre-2); font-size: 13px; }
+
+.cd-bac .cd-segments { display: flex; flex-wrap: nowrap; }
+.cd-bac .cd-segments button { flex: 1 1 0; white-space: nowrap; }
+
+.cd-bac-auto { margin-top: 16px; }
+.cd-bac-auto .btn { width: 100%; }
+.cd-bac-auto .btn + p { margin-top: 6px; }
+.cd-bac-message { margin-top: 12px !important; padding: 10px 12px; border-radius: 9px; background: var(--cd-surface-3); font-size: 14px; }
+.cd-bac-message[hidden] { display: none; }
+
+.cd-bac fieldset { margin-top: 18px; }
+.cd-bac fieldset > .btn { margin-top: 10px; }
+.cd-bac legend { display: flex; gap: 10px; align-items: baseline; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--cd-trait); font-size: 16px; }
+.cd-bac legend small { color: var(--cd-encre-2); font-size: 13px; }
+.cd-bac legend span { margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Une colonne par trimestre ou semestre : les cases s'alignent d'une ligne à l'autre. */
+.cd-bac-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--cd-colonnes, 1), 60px); gap: 6px; align-items: center; min-height: 52px; padding-block: 6px; border-bottom: 1px solid var(--cd-trait); }
+.cd-bac fieldset > .cd-aide { margin-top: 8px; }
+.cd-bac-ligne > div { padding-right: 8px; line-height: 1.3; }
+.cd-bac-ligne > div small { color: var(--cd-encre-2); white-space: nowrap; }
+.cd-bac-tete { min-height: 0; padding-block: 8px 4px; color: var(--cd-encre-2); font-size: 13px; text-align: center; }
+
+.cd-bac-source { display: block; max-width: 100%; margin: 1px 0 0 -4px; padding: 1px 2px; border: 0; border-radius: 5px; background: transparent; color: var(--cd-encre-2); font-size: 13px; text-overflow: ellipsis; cursor: pointer; }
+.cd-bac-source.cd-associee { color: var(--cd-accent); }
+.cd-bac-source:hover { background: var(--cd-surface-3); }
+.cd-bac-source:focus-visible { outline: 2px solid var(--cd-accent); }
+.cd-bac-source :is(option, optgroup) { background: var(--cd-surface); color: var(--cd-encre); }
+
+.cd-bac-option { display: flex; gap: 8px; align-items: center; min-height: 52px; border-bottom: 1px solid var(--cd-trait); }
+.cd-bac-option .form-select { flex: 1; min-width: 0; }
+.cd-bac-option .cd-case { flex: none; }
+.form-control.cd-case { width: 60px; padding: 4px 8px; text-align: center; font-variant-numeric: tabular-nums; background-image: none; }
+html.cd-glisse .cd-case { outline: 2px dashed var(--cd-accent); outline-offset: 1px; }
+.form-control.cd-case.cd-cible { background: var(--cd-surface-3); outline-style: solid; }
+
+@media (max-width: 480px) {
+  .cd-bac-reglage { grid-template-columns: minmax(0, 1fr); }
+  .cd-bac-reglage small { grid-column: 1; }
+  .cd-bac .cd-segments button { padding-inline: 6px; }
+  .cd-bac-ligne { grid-template-columns: minmax(0, 1fr) repeat(var(--cd-colonnes, 1), 50px); gap: 4px; }
+  .form-control.cd-case { width: 50px; padding-inline: 4px; }
+}

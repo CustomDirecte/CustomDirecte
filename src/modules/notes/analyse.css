@@ -1,0 +1,176 @@
+/* Résumé, fiche d'une matière, onglets d'analyse et graphiques.
+   Bleu et orange : validés pour les daltoniens, en clair et en sombre. Le signe et le côté disent la même chose. */
+
+:root { --cd-g-plus: #257de0; --cd-g-moins: #f47230; --cd-g-neutre: #8b93a1; --cd-g-grille: #e3e6eb; }
+html[data-darkreader-scheme="dark"] { --cd-g-plus: #338ced; --cd-g-moins: #e76624; --cd-g-neutre: #9aa3b2; --cd-g-grille: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 14%); }
+
+/* ── Résumé ── */
+
+.cd-resume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: var(--cd-rayon);
+  background: var(--cd-surface-2);
+  color: var(--cd-encre);
+}
+
+.cd-generale { display: flex; gap: 14px; align-items: center; margin-right: auto; }
+.cd-generale strong { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cd-generale > div, .cd-fait > div { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.35; }
+.cd-fait { display: flex; gap: 10px; align-items: flex-start; }
+.cd-fait > svg { margin-top: 2px; color: var(--cd-accent); }
+:is(.cd-generale, .cd-fait) :is(span, small) { color: var(--cd-encre-2); font-size: 13px; }
+
+.btn.btn-link.cd-lien {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--cd-encre);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--cd-trait);
+  text-underline-offset: 3px;
+
+  &:hover { color: var(--cd-accent); text-decoration-color: currentColor; }
+}
+
+/* ── Fiche et onglets ── */
+
+.cd-infos { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0 0 1.25rem; }
+.cd-infos dt { color: var(--cd-encre-2); font-size: 13px; font-weight: 400; }
+.cd-infos dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd-faits { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 1.25rem; padding: 0; list-style: none; font-size: 14px; }
+.cd-faits li { display: flex; gap: 8px; align-items: center; }
+.cd-faits svg { color: var(--cd-accent); }
+.cd-fiche section { padding-block: 1.25rem; border-top: 1px solid var(--cd-trait); }
+.cd-fiche h3 { margin: 0 0 .75rem; font-size: 16px; }
+.cd-champs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.cd-champs label { display: grid; gap: 4px; font-size: 14px; }
+.cd-champs .form-control { width: 9rem; }
+.cd-reponse { margin: 12px 0 0; font-weight: 600; }
+
+.cd-onglet { display: grid; gap: 36px; color: var(--cd-encre); }
+.cd-section { min-width: 0; }
+.cd-section h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.cd-section > .cd-aide { max-width: 70ch; margin-bottom: 14px; }
+.cd-vide { margin: 0; padding: 32px 20px; border-radius: var(--cd-rayon); background: var(--cd-surface-2); color: var(--cd-encre-2); text-align: center; }
+.cd-deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px 48px; }
+.cd-filtre { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 14px; }
+.cd-filtre .form-select { width: auto; min-width: 16rem; max-width: 100%; }
+.cd-filtre .form-control { width: 6rem; }
+
+.cd-constats { display: grid; gap: 12px; max-width: 80ch; margin: 10px 0 0; padding: 0; list-style: none; }
+.cd-constats li { display: flex; gap: 12px; line-height: 1.5; }
+.cd-constats svg { margin-top: 2px; color: var(--cd-accent); }
+
+/* ── Barres ── */
+
+.cd-barres { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cd-barres li { display: grid; grid-template-columns: minmax(7rem, 15rem) minmax(0, 1fr) 3.5rem; gap: 14px; align-items: center; }
+.cd-barres b { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.cd-barre-nom { overflow: hidden; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+button.cd-barre-nom:hover { color: var(--cd-accent); text-decoration: underline; }
+button.cd-barre-nom:focus-visible { outline: 2px solid var(--cd-accent); outline-offset: 2px; }
+
+.cd-piste { position: relative; display: block; height: 20px; }
+.cd-piste i { position: absolute; display: block; }
+
+.cd-divergentes .cd-piste::before { content: ""; position: absolute; inset: -4px auto -4px 50%; width: 1px; background: var(--cd-g-neutre); }
+.cd-divergentes .cd-piste i { top: 2px; bottom: 2px; }
+.cd-divergentes .cd-plus-barre { left: 50%; border-radius: 0 4px 4px 0; background: var(--cd-g-plus); }
+.cd-divergentes .cd-moins { right: 50%; border-radius: 4px 0 0 4px; background: var(--cd-g-moins); }
+
+.cd-etendues .cd-piste::before { content: ""; position: absolute; inset: 9px 0 auto; height: 2px; background: var(--cd-g-grille); }
+.cd-etendues .cd-piste .cd-etendue { top: 6px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--cd-g-neutre) 45%, var(--cd-surface)); }
+.cd-etendues .cd-piste .cd-classe { top: 2px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--cd-encre-2); }
+.cd-etendues .cd-piste .cd-moi { top: 3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--cd-g-plus); box-shadow: 0 0 0 2px var(--cd-surface); }
+
+.cd-legende { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 14px; padding: 0; list-style: none; color: var(--cd-encre-2); font-size: 13px; }
+.cd-legende li { display: flex; gap: 8px; align-items: center; }
+.cd-legende i { width: 12px; height: 12px; border-radius: 3px; }
+.cd-legende .cd-plus-barre { background: var(--cd-g-plus); }
+.cd-legende .cd-moins { background: var(--cd-g-moins); }
+.cd-legende .cd-moi { border-radius: 50%; background: var(--cd-g-plus); }
+.cd-legende .cd-classe { width: 3px; height: 14px; background: var(--cd-encre-2); }
+.cd-legende .cd-etendue { width: 22px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--cd-g-neutre) 45%, var(--cd-surface)); }
+
+.cd-colonnes { display: flex; gap: 6px; max-width: 460px; margin: 0; padding: 0; list-style: none; }
+.cd-colonnes li { display: grid; flex: 1; gap: 4px; justify-items: center; color: var(--cd-encre-2); font-size: 12px; white-space: nowrap; }
+.cd-colonnes b { color: var(--cd-encre); font-size: 14px; }
+.cd-colonne { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 120px; border-bottom: 1px solid var(--cd-g-neutre); }
+.cd-colonne i { width: 24px; border-radius: 4px 4px 0 0; background: var(--cd-g-plus); }
+
+.cd-leviers { display: grid; margin: 0; padding: 0; list-style: none; }
+.cd-leviers li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.5rem; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--cd-trait); }
+.cd-leviers li:last-child { border: 0; }
+.cd-leviers li > .btn { justify-self: start; }
+.cd-leviers small { display: block; color: var(--cd-encre-2); }
+.cd-leviers li > :nth-child(n + 2) { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ── Courbe ── */
+
+.cd-courbe { position: relative; max-width: 900px; }
+.cd-courbe svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cd-courbe svg:focus-visible { border-radius: 6px; outline: 2px solid var(--cd-accent); outline-offset: 4px; }
+.cd-grille { stroke: var(--cd-g-grille); stroke-width: 1; }
+.cd-axe { fill: var(--cd-encre-2); font-size: 12px; }
+.cd-repere { stroke: var(--cd-g-neutre); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.cd-repere-nom { fill: var(--cd-encre-2); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--cd-surface); stroke-width: 4px; }
+.cd-croix { stroke: var(--cd-g-neutre); stroke-width: 1; }
+.cd-ligne-courbe { fill: none; stroke: var(--cd-g-plus); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cd-point { fill: var(--cd-g-plus); stroke: var(--cd-surface); stroke-width: 2; }
+
+.cd-bulle {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 8px);
+  display: grid;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cd-encre);
+  color: var(--cd-surface);
+  font-size: 13px;
+  pointer-events: none;
+
+  &[hidden] { display: none; }
+  & b { font-size: 16px; }
+}
+
+.cd-chiffres { margin-top: 10px; font-size: 13px; }
+.cd-chiffres summary { width: fit-content; color: var(--cd-accent); cursor: pointer; }
+.cd-chiffres :is(th, td) { padding: 4px 20px 4px 0; font-variant-numeric: tabular-nums; text-align: left; }
+
+/* ── Tableaux ── */
+
+.cd-defile { overflow-x: auto; }
+.cd-table { width: 100%; border-collapse: collapse; }
+.cd-table :is(th, td) { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--cd-trait); font-size: 14px; font-variant-numeric: tabular-nums; text-align: left; vertical-align: middle; }
+.cd-table thead :is(th, td) { color: var(--cd-encre-2); font-size: 13px; font-weight: 400; }
+.cd-table tbody th { font-weight: 500; }
+.cd-table :is(tfoot, .cd-tr-generale) :is(th, td) { font-weight: 700; }
+.cd-table td small { margin-left: 8px; }
+.cd-plus-haut { color: var(--cd-hausse); }
+.cd-plus-bas { color: var(--cd-baisse); }
+.cd-objectifs .form-control { width: 5.5rem; min-height: 0; padding-block: 5px; }
+.cd-objectifs td:nth-child(3) { width: 26%; min-width: 120px; }
+
+.cd-but { height: 10px; border-radius: 5px; background: var(--cd-g-grille); }
+.cd-piste .cd-fait-barre { inset: 0 auto 0 0; border-radius: 5px; background: var(--cd-g-plus); }
+.cd-piste .cd-but-trait { top: -5px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: var(--cd-encre); box-shadow: 0 0 0 2px var(--cd-surface); }
+.cd-etat { display: inline-flex; gap: 6px; align-items: center; color: var(--cd-encre-2); }
+.cd-etat[data-etat="atteint"] { color: var(--cd-hausse); font-weight: 600; }
+.cd-etat[data-etat="possible"] { color: var(--cd-encre); font-weight: 600; }
+.cd-etat[data-etat="loin"] { color: var(--cd-baisse); }
+
+@media (max-width: 640px) {
+  .cd-barres li { grid-template-columns: minmax(0, 1fr) 3.5rem; row-gap: 2px; }
+  .cd-barres .cd-piste { grid-row: 2; grid-column: 1 / -1; }
+  .cd-resume { gap: 14px 24px; }
+}
