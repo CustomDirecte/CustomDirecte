@@ -2,11 +2,13 @@
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei"><img alt="Installer depuis le Chrome Web Store" src="https://img.shields.io/badge/Chrome%20Web%20Store-Installer-c8194a?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/customdirecte/"><img alt="Installer depuis Firefox Add-ons" src="https://img.shields.io/badge/Firefox%20Add--ons-Installer-a3133c?style=for-the-badge&logo=firefoxbrowser&logoColor=white"></a>
   <a href="https://discord.gg/vQYhP3q8eR"><img alt="Rejoindre le Discord" src="https://img.shields.io/badge/Discord-Rejoindre-7f0f2f?style=for-the-badge&logo=discord&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://github.com/CustomDirecte/CustomDirecte/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/CustomDirecte/CustomDirecte?style=flat-square&label=version&color=a3133c"></a>
-  <img alt="Note sur le Chrome Web Store" src="https://img.shields.io/chrome-web-store/rating/ngibpoegkheookihjcnjihkfhfnglfei?style=flat-square&label=note%20du%20store&color=a3133c">
+  <img alt="Note sur le Chrome Web Store" src="https://img.shields.io/chrome-web-store/rating/ngibpoegkheookihjcnjihkfhfnglfei?style=flat-square&label=note%20Chrome&color=a3133c">
+  <img alt="Note sur Firefox Add-ons" src="https://img.shields.io/amo/rating/customdirecte?style=flat-square&label=note%20Firefox&color=a3133c">
   <a href="https://github.com/CustomDirecte/CustomDirecte/actions/workflows/verifier.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/CustomDirecte/CustomDirecte/verifier.yml?branch=main&style=flat-square&label=tests"></a>
   <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-a3133c?style=flat-square"></a>
 </p>
@@ -70,9 +72,9 @@ Les notes, les noms et les cours de ces images sont inventés.
 
 ## Installer
 
-**Depuis le Chrome Web Store** : [ouvre la page de CustomDirecte](https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei), puis **Ajouter à Chrome**.
+**Sur Chrome** : [ouvre la page de CustomDirecte](https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei), puis **Ajouter à Chrome**.
 
-**Sur Firefox** (140 ou plus récent, sur ordinateur) : [ouvre la page de CustomDirecte](https://addons.mozilla.org/firefox/addon/customdirecte/), puis **Ajouter à Firefox**. La version 4 y arrive après la validation de Mozilla.
+**Sur Firefox** (140 ou plus récent, sur ordinateur) : [ouvre la page de CustomDirecte](https://addons.mozilla.org/firefox/addon/customdirecte/), puis **Ajouter à Firefox**.
 
 > [!NOTE]
 > Une nouvelle version peut arriver sur le store quelques jours après sa sortie ici.

@@ -1,0 +1,42 @@
+CustomDirecte complète EcoleDirecte : tes moyennes, tes simulations, ton bac et ton emploi du temps, directement dans le site que tu connais. Pour Firefox 140 ou plus récent, sur ordinateur.
+
+La version 4 est entièrement réécrite pour le nouveau site EcoleDirecte.
+
+**★ Moyennes calculées**
+Ta moyenne générale et celle de chaque matière, calculées avec les notes affichées. Tu vois aussi quelles matières la font monter ou baisser.
+
+**★ Simulateur de notes**
+Et si j'avais 18 ? Ajoute une note ou change une vraie note pour voir l'effet sur tes moyennes et tes graphiques. Tes vrais résultats ne changent jamais.
+
+**★ Analyse et objectifs**
+Trois nouveaux onglets pour suivre ta progression, repérer la matière à travailler en premier et fixer la moyenne que tu vises.
+
+**★ Calculateur du bac**
+Voie générale ou technologique, par trimestre, semestre ou année. Tes matières s'associent en un clic, ou par glisser-déposer. Tu vois ta mention et la moyenne à tenir sur le reste.
+
+**★ Emploi du temps repensé**
+Vue semaine, liste ou jour, avec les devoirs et les contrôles directement sur les cours. Ouvre un cours pour lire la consigne et cocher le devoir.
+
+**★ Thèmes et mode sombre**
+8 thèmes prêts, ou le tien :
+
+* couleurs et mode sombre
+* police et taille du texte
+* angles, ombres et espacements
+* menu, barre du haut et fenêtres
+
+**★ À ta façon**
+Range le menu dans l'ordre que tu veux, affine la barre du haut, choisis ta page de départ. Chaque fonction s'allume et s'éteint séparément.
+
+**⚠ Tes données**
+
+* CustomDirecte ne collecte aucune donnée personnelle.
+* Tes réglages et tes simulations restent dans ton navigateur.
+* Ce que ton établissement masque reste masqué.
+* L'extension change seulement l'affichage. Une exception : un devoir que tu coches comme fait est enregistré sur EcoleDirecte.
+* Les moyennes calculées sont des estimations. Seules celles de ton établissement comptent.
+
+CustomDirecte est gratuite et open source. C'est un projet indépendant, sans lien avec EcoleDirecte.
+
+Code source : https://github.com/CustomDirecte/CustomDirecte
+Aide et idées : https://discord.gg/vQYhP3q8eR

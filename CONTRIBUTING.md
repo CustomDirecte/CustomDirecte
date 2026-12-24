@@ -33,4 +33,4 @@ Pour une grosse nouveauté, ouvre d'abord un ticket : on en parle avant que tu y
    ```
 
 4. GitHub vérifie, construit les deux archives et crée la release.
-5. Envoyer `customdirecte-…-chrome.zip` sur le Chrome Web Store et `customdirecte-…-firefox.zip` sur [addons.mozilla.org](https://addons.mozilla.org/developers/). Les images et la description de la fiche sont dans `store/`.
+5. Envoyer `customdirecte-…-chrome.zip` sur le Chrome Web Store et `customdirecte-…-firefox.zip` sur [addons.mozilla.org](https://addons.mozilla.org/developers/). Les images et les descriptions des deux fiches sont dans `store/`.
