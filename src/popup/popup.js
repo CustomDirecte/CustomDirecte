@@ -2,7 +2,11 @@
 
 const SITE = "https://www.ecoledirecte.com/";
 const $ = (s) => document.querySelector(s);
-const { version, version_name: versionAffichee = version } = chrome.runtime.getManifest();
+const manifeste = chrome.runtime.getManifest();
+// Firefox n'a pas de `version_name` : 40.1.0 s'affiche 4.1.0.
+const versionAffichee = manifeste.version_name ?? manifeste.version.replace(/^\d+/, (n) => n / 10);
+const FIREFOX = location.protocol === "moz-extension:";
+const ACCES = { origins: ["*://*.ecoledirecte.com/*"] };
 
 /** L'onglet affiché s'il est sur EcoleDirecte, sinon un autre qui y est. Demander à chaque onglet évite une permission. */
 async function trouverSite() {
@@ -26,6 +30,18 @@ function montrerPrincipal(texte, action) {
 async function demarrer() {
   $("#version").textContent = `Version ${versionAffichee}`;
   const site = await trouverSite();
+  if (!site && FIREFOX && !(await chrome.permissions.contains(ACCES))) {
+    // Firefox permet de retirer l'accès au site. Sans lui, rien ne se charge.
+    $("#message").textContent = "Firefox ne laisse pas CustomDirecte agir sur EcoleDirecte.";
+    $("#message").hidden = false;
+    montrerPrincipal("Autoriser sur EcoleDirecte", async () => {
+      if (!(await chrome.permissions.request(ACCES))) return;
+      const onglets = await chrome.tabs.query({ url: ACCES.origins });
+      if (onglets.length) await Promise.all(onglets.map((o) => chrome.tabs.reload(o.id)));
+      else await chrome.tabs.create({ url: SITE });
+    });
+    return;
+  }
   if (!site) {
     $("#message").textContent = "EcoleDirecte n'est pas ouvert.";
     $("#message").hidden = false;
@@ -71,7 +87,7 @@ async function preparerDev(envoyer, afficherSite) {
   $("#dev").open = lignes.some((l) => l.startsWith("⚠"));
   $("#recharger").addEventListener("click", async () => {
     await envoyer({ type: "dev-recharger" });
-    chrome.runtime.reload(); // relit les fichiers, comme ↻ dans chrome://extensions
+    chrome.runtime.reload(); // relit les fichiers, comme ↻ dans la page des extensions
   });
   $("#bienvenue").hidden = false;
   $("#bienvenue").addEventListener("click", async () => { await afficherSite(); await envoyer({ type: "dev-bienvenue" }); close(); });

@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.png binary
 src/lib/** linguist-vendored
+# Fichier officiel, gardé à l’octet près : Mozilla le compare à l’original.
+src/lib/darkreader.js -text

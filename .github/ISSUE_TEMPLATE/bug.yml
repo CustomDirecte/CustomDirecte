@@ -49,7 +49,7 @@ body:
     id: navigateur
     attributes:
       label: Navigateur et système
-      placeholder: Chrome sur Windows 11
+      placeholder: Chrome ou Firefox, sur Windows 11
   - type: checkboxes
     id: essais
     attributes:

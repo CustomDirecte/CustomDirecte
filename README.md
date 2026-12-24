@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-a3133c?style=flat-square"></a>
 </p>
 
-<p align="center"><b>L'extension Chrome qui complète EcoleDirecte.</b><br>Tes moyennes, tes simulations, ton bac et ton emploi du temps, dans le site que tu connais déjà.</p>
+<p align="center"><b>L'extension Chrome et Firefox qui complète EcoleDirecte.</b><br>Tes moyennes, tes simulations, ton bac et ton emploi du temps, dans le site que tu connais déjà.</p>
 
 <p align="center">
   <a href="#installer"><b>Installer</b></a> ·
@@ -72,13 +72,15 @@ Les notes, les noms et les cours de ces images sont inventés.
 
 **Depuis le Chrome Web Store** : [ouvre la page de CustomDirecte](https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei), puis **Ajouter à Chrome**.
 
+**Sur Firefox** (140 ou plus récent, sur ordinateur) : [ouvre la page de CustomDirecte](https://addons.mozilla.org/firefox/addon/customdirecte/), puis **Ajouter à Firefox**. La version 4 y arrive après la validation de Mozilla.
+
 > [!NOTE]
 > Une nouvelle version peut arriver sur le store quelques jours après sa sortie ici.
 
 <details>
 <summary><b>Installer tout de suite la dernière version</b></summary>
 
-1. Télécharge `customdirecte-….zip` dans la [dernière version](https://github.com/CustomDirecte/CustomDirecte/releases/latest) et décompresse-le.
+1. Télécharge `customdirecte-…-chrome.zip` dans la [dernière version](https://github.com/CustomDirecte/CustomDirecte/releases/latest) et décompresse-le.
 2. Ouvre `chrome://extensions/` et active le **Mode développeur**, en haut à droite.
 3. Clique sur **Charger l'extension non empaquetée** et choisis le dossier décompressé.
 4. Désactive la version du store si tu l'as déjà : deux CustomDirecte se gênent.

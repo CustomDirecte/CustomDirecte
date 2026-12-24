@@ -21,9 +21,12 @@ jobs:
           node-version: 22
       - run: npm test
       - run: npm run construire
+      # Les mêmes règles que Mozilla applique à l'envoi.
+      - name: Vérifier la version Firefox
+        run: npx --yes addons-linter@10.18.0 dist/customdirecte-*-firefox.zip
       - name: Garder la version construite
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: customdirecte
-          path: dist/customdirecte
+          path: dist/*.zip

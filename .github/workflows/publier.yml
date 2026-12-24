@@ -1,4 +1,4 @@
-# Un tag « v4.0.0 » vérifie le code, construit la version publique et crée la release,
+# Un tag « v4.0.0 » vérifie le code, construit les versions Chrome et Firefox et crée la release,
 # avec les notes écrites dans CHANGELOG.md.
 name: Publier
 
@@ -26,12 +26,10 @@ jobs:
           node-version: 22
       - name: Notes de version
         run: node outils/notes-de-version.cjs "$GITHUB_REF_NAME" > notes.md
-      - name: Construire l'archive
+      - name: Construire les archives
         run: |
           npm run construire
-          cd dist/customdirecte
-          zip -qr "../customdirecte-${GITHUB_REF_NAME#v}.zip" .
-          cd .. && sha256sum *.zip > SHA256SUMS.txt
+          cd dist && sha256sum *.zip > SHA256SUMS.txt
       - name: Créer la release
         env:
           GH_TOKEN: ${{ github.token }}

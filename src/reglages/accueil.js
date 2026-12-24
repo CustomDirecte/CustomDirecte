@@ -6,7 +6,7 @@
   if (!CD.extensionActive) return;
   const { creer, creerAction } = CD;
   const CLE = "customdirecte.accueil"; // { depuis, visites, derniere, bienvenue, merci }
-  const STORE = "https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei";
+  const { nom: NAVIGATEUR, lien: STORE, avis: AVIS } = CD.BOUTIQUE;
   const JOUR = 86_400_000;
   // Assez d'usage pour avoir un avis.
   const JOURS_AVANT_MERCI = 14;
@@ -63,7 +63,7 @@
       const message = creer("p", { className: "cd-aide", role: "status" });
       corps.append(
         creer("p", { textContent: "CustomDirecte est gratuit et vit grâce aux élèves qui en parlent. Si l'extension te sert, tu peux l'aider en une minute." }),
-        creerChoix("star", "Donner mon avis sur Chrome", "Ouvre la page de l'extension dans un nouvel onglet.", () => open(`${STORE}/reviews`, "_blank", "noopener")),
+        creerChoix("star", `Donner mon avis sur ${NAVIGATEUR}`, "Ouvre la page de l'extension dans un nouvel onglet.", () => open(STORE + AVIS, "_blank", "noopener")),
         creerChoix("message-square", "Partager à mes amis", "Envoie-leur le lien pour l'installer.", () => partager(message)),
         message);
       pied.append(creer("p", { className: "cd-aide", textContent: "Ce message ne reviendra pas." }), creerAction("Fermer", fermer, "btn-primary ms-auto"));

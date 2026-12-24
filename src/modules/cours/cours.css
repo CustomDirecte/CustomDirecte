@@ -43,7 +43,8 @@ html[data-cd-edt-densite="compact"] .cd-edt { --heure: 54px; }
 .cd-colonne-jour {
   border-left: 1px solid var(--cd-trait);
   border-bottom: 1px solid var(--cd-trait);
-  background: repeating-linear-gradient(to bottom, var(--cd-trait) 0 1px, transparent 1px var(--heure));
+  /* Une image répétée, pas `repeating-linear-gradient` : Firefox en perd les traits fins. */
+  background: linear-gradient(var(--cd-trait) 1px, transparent 1px) 0 0 / 100% var(--heure);
 }
 .cd-colonne-jour.cd-aujourdhui { background-color: var(--cd-surface-2); }
 
@@ -112,7 +113,7 @@ html[data-cd-edt-carte="contour"] .cd-carte:hover { background: color-mix(in srg
 .cd-carte.cd-actuel { box-shadow: 0 0 0 2px var(--cd-accent); }
 html[data-cd-edt-passes="true"] .cd-carte.cd-passe:not(:hover, :focus-visible) { filter: saturate(.55); }
 html[data-cd-edt-passes="true"] .cd-carte.cd-passe:not(:hover, :focus-visible) > * { opacity: .62; }
-.cd-carte.cd-annule { --c: var(--cd-encre-2) !important; background: repeating-linear-gradient(-45deg, var(--cd-surface-2) 0 8px, var(--cd-surface) 8px 16px); color: var(--cd-encre-2); }
+.cd-carte.cd-annule { --c: var(--cd-encre-2) !important; background: linear-gradient(-45deg, var(--cd-surface-2) 25%, var(--cd-surface) 25% 50%, var(--cd-surface-2) 50% 75%, var(--cd-surface) 75%) 0 0 / 22.6px 22.6px; color: var(--cd-encre-2); }
 .cd-carte.cd-annule .cd-carte-titre { text-decoration: line-through; }
 
 .cd-puce { display: inline-flex; flex-shrink: 0; gap: 4px; align-items: center; width: fit-content; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }

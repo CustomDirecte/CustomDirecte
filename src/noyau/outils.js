@@ -2,6 +2,11 @@
  * @fileOverview Petits outils communs : mémoire, dates, éléments HTML, icônes, noms de matières.
  */
 
+/** Page de l'extension sur la boutique du navigateur. */
+CD.BOUTIQUE = navigator.userAgent.includes("Firefox")
+  ? { nom: "Firefox", lien: "https://addons.mozilla.org/firefox/addon/customdirecte/", avis: "reviews/" }
+  : { nom: "Chrome", lien: "https://chromewebstore.google.com/detail/customdirecte/ngibpoegkheookihjcnjihkfhfnglfei", avis: "/reviews" };
+
 /** Relit une valeur enregistrée dans ce navigateur. Illisible ou absente : `defaut`. */
 CD.lireMemoire = (cle, defaut = null) => {
   try {

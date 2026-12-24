@@ -1,8 +1,10 @@
 # Développer CustomDirecte
 
-Pas d'étape de compilation : Chrome lit directement les fichiers de `src/`.
+Une seule base de code pour Chrome et Firefox. Aucune compilation : Chrome lit directement les fichiers de `src/`, et Firefox une copie avec son propre manifeste.
 
 ## Installer la version de développement
+
+### Chrome
 
 1. Ouvrir `chrome://extensions/` et activer le **Mode développeur**.
 2. **Charger l'extension non empaquetée**, puis choisir le dossier `src/`.
@@ -10,11 +12,19 @@ Pas d'étape de compilation : Chrome lit directement les fichiers de `src/`.
 
 Après une modification : icône de l'extension, **Développement**, **Recharger l'extension**. Ou ↻ dans `chrome://extensions/`, puis F5.
 
+### Firefox
+
+1. Lancer `npm run firefox` : la version de développement arrive dans `dist/firefox-dev`.
+2. Ouvrir `about:debugging#/runtime/this-firefox`, puis **Charger un module complémentaire temporaire**.
+3. Choisir `dist/firefox-dev/manifest.json`. Firefox l'oublie à sa fermeture.
+
+Après une modification : `npm run firefox`, puis **Actualiser** dans la même page.
+
 ## Vérifier
 
 ```sh
 npm test            # calculs, greffe, manifeste, séparation de l'API, version publique
-npm run construire  # version publique dans dist/customdirecte
+npm run construire  # versions publiques et archives, dans dist/
 ```
 
 Node 22 ou plus récent suffit, il n'y a aucune dépendance à installer.
@@ -40,7 +50,7 @@ Les deux premiers sont indépendants : les données fictives marchent aussi sur 
 | `src/popup/` | menu de l'icône et interrupteurs généraux |
 | `src/demo/`, `src/dev/` | données fictives et outils de développement, absents de la version publique |
 | `src/lib/` | Dark Reader 4.9.67 (licence MIT), pour le mode sombre |
-| `outils/`, `tests/` | construction de la version publique, tests |
+| `outils/`, `tests/` | construction des versions Chrome et Firefox, tests |
 
 Une règle : un fichier hors de `src/api/` ne touche jamais aux rouages du site. `npm test` le vérifie.
 
@@ -159,10 +169,28 @@ Tout est dans le `localStorage` du site. Rien n'est envoyé.
 
 Si EcoleDirecte change une fonction utilisée ici, le menu de l'icône dit ce qui est en pause, et la page garde ses données d'origine.
 
+## Chrome et Firefox
+
+Les deux versions contiennent les mêmes fichiers : `npm test` le vérifie. Seul le manifeste change, dans `outils/construire.cjs`.
+
+| | Chrome | Firefox |
+|---|---|---|
+| Version minimale | 123 | 140 |
+| Numéro affiché | `version_name` | calculé depuis `version` par le menu de l'icône |
+| Identifiant | donné par le store | dans le manifeste. **Ne jamais le changer** : les utilisateurs ne recevraient plus les mises à jour |
+| Accès au site | accordé à l'installation | l'utilisateur peut le retirer : le menu de l'icône le redemande |
+| Prendre une couleur à l'écran | oui | non, Firefox n'a pas cette fonction : le bouton n'apparaît pas |
+
+À retenir en écrivant du code :
+
+- Une règle CSS pour un curseur s'écrit deux fois, `::-webkit-slider-thumb` puis `::-moz-range-thumb`.
+- Pas de `repeating-linear-gradient` : Firefox en perd les traits fins. Une image répétée avec `background-size` marche partout.
+- `lib/darkreader.js` reste le fichier officiel, sans retouche : Mozilla le compare à l'original. Ce qu'il faut adapter va dans `lib/avant-darkreader.js`.
+
 ## Bienvenue, remerciement et version
 
 - La fenêtre de bienvenue s'ouvre une fois, à la première page affichée après la connexion.
-- Le remerciement (avis sur Chrome, partage) s'ouvre une seule fois : au moins 14 jours et 10 visites après l'installation. Une visite = une heure sans passer sur le site.
+- Le remerciement (avis sur la boutique du navigateur, partage) s'ouvre une seule fois : au moins 14 jours et 10 visites après l'installation. Une visite = une heure sans passer sur le site.
 - Pour repartir de la première visite : icône de l'extension, **Revoir le message de bienvenue** (développement seulement).
 - Pour les revoir tout de suite : `CD.ouvrirBienvenue()` et `CD.ouvrirMerci()` dans la console.
-- `version_name` est le numéro affiché (4.0.0). `version` doit rester plus grand que celui du store (30.0.3), sinon Chrome refuse la mise à jour : 4.0.0 s'écrit donc `40.0.0`, comme 3.0.3 s'écrivait `30.0.3`.
+- `version_name` est le numéro affiché (4.0.0). `version` doit rester plus grand que ceux déjà publiés (30.0.3 sur Chrome, 20.0.6 sur Firefox), sinon la mise à jour est refusée : 4.0.0 s'écrit donc `40.0.0`, comme 3.0.3 s'écrivait `30.0.3`.

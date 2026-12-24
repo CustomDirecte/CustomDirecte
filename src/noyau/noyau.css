@@ -225,6 +225,7 @@ body.modal-open:has(.cd-volet):not(:has(modal-container ~ modal-container)) { pa
   appearance: none;
   cursor: pointer;
 
+  /* Même poignée deux fois : une règle qui réunit les deux noms serait ignorée par chaque navigateur. */
   &::-webkit-slider-thumb {
     width: 22px;
     height: 22px;
@@ -233,6 +234,16 @@ body.modal-open:has(.cd-volet):not(:has(modal-container ~ modal-container)) { pa
     background: transparent;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 1px 4px rgb(0 0 0 / 35%);
     appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%), 0 1px 4px rgb(0 0 0 / 35%);
   }
 }
 

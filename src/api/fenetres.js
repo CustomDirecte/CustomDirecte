@@ -75,16 +75,14 @@
     if (surFermeture) reference.onHidden.subscribe(surFermeture);
     const fermer = () => CD.site.dedans(() => reference.hide());
     const contenu = [...document.querySelectorAll("modal-container .modal-content")].at(-1);
-    contenu.innerHTML = `
-      <div class="modal-header">
-        <h2 class="modal-title" id="cd-titre-${id}"></h2>
-        <button type="button" class="btn-close" aria-label="Fermer cette fenêtre"></button>
-      </div>
-      <div class="modal-body"></div>
-      <div class="modal-footer"></div>`;
-    contenu.querySelector("h2").textContent = titre;
-    contenu.querySelector(".btn-close").addEventListener("click", fermer);
-    remplir(contenu.querySelector(".modal-body"), contenu.querySelector(".modal-footer"), fermer);
+    const fermeture = CD.creer("button", { type: "button", className: "btn-close", ariaLabel: "Fermer cette fenêtre" });
+    fermeture.addEventListener("click", fermer);
+    const corps = CD.creer("div", { className: "modal-body" });
+    const pied = CD.creer("div", { className: "modal-footer" });
+    contenu.replaceChildren(
+      CD.creer("div", { className: "modal-header" }, CD.creer("h2", { className: "modal-title", id: `cd-titre-${id}`, textContent: titre }), fermeture),
+      corps, pied);
+    remplir(corps, pied, fermer);
   };
 
   let volet = null; // { id, fermer }

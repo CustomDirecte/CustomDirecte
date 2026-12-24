@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 4.1.0 (24 décembre 2026)
+
+- **Firefox est de retour**, à partir de la version 140 sur ordinateur, avec les mêmes fonctions que sur Chrome. Seule la pipette pour prendre une couleur à l'écran manque : Firefox ne la propose pas.
+- Sur Firefox, si l'accès à EcoleDirecte a été retiré, le menu de l'icône propose de le rendre.
+- Le lien pour donner son avis ouvre la boutique du bon navigateur.
+
 ## 4.0.0 (23 décembre 2026)
 
 EcoleDirecte a entièrement changé de site. CustomDirecte a été réécrit de zéro pour lui.

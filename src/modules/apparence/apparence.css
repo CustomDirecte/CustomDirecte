@@ -11,6 +11,7 @@ html[data-cd-theme~="couleur"] {
   .nav-pills { --bs-nav-pills-link-active-bg: var(--ed-primary); }
   .progress, .progress-stacked { --bs-progress-bar-bg: var(--ed-primary); }
   .form-range::-webkit-slider-thumb { background-color: var(--ed-primary); }
+  .form-range::-moz-range-thumb { background-color: var(--ed-primary); }
 
   .pagination {
     --bs-pagination-active-bg: var(--ed-primary);
