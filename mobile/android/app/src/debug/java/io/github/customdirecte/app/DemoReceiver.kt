@@ -95,7 +95,9 @@ private object Demo {
         Log.i(
             "cd-essai",
             "live update : autorisées=${gestion.canPostPromotedNotifications()} " +
-                "admissible=${suivi?.hasPromotableCharacteristics()} drapeaux=${suivi?.flags}",
+                "admissible=${suivi?.hasPromotableCharacteristics()} drapeaux=${suivi?.flags} " +
+                "demandée=${suivi?.extras?.getBoolean("android.requestPromotedOngoing")} " +
+                "style=${suivi?.extras?.getString("android.template")} android=${Build.VERSION.SDK_INT_FULL}",
         )
     }
 }

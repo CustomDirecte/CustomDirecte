@@ -59,7 +59,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           outils="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image="system-images;android-36;google_apis;x86_64"
+          image="system-images;android-36.1;google_apis;x86_64"
           # Sans réponse automatique : seules les licences déjà présentes sur la machine servent.
           "$outils/sdkmanager" "$image" emulator platform-tools < /dev/null
           # Sans cela, le profil est créé à un endroit où l'émulateur ne le cherche pas.
