@@ -31,6 +31,8 @@ html[data-cd-appli] #main .tab-content.main-container { padding: 6px !important;
 
 /* Publicité de l'application officielle : elle recouvre « Me connecter ». */
 html[data-cd-appli] ed-login .autopromo { display: none !important; }
+/* La place qu'elle réservait sous la page. */
+html[data-cd-appli] .container-principal:has(ed-login) { padding-bottom: 0 !important; }
 
 /* ── Barre du bas ── */
 

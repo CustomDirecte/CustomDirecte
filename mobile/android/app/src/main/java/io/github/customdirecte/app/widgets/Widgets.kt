@@ -15,6 +15,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
@@ -48,7 +49,7 @@ private fun Prochain(options: Options, teintes: Teintes, eleve: Eleve?) {
     val cours = aVenir.firstOrNull() ?: return Vide(teintes, "Aucun cours à venir")
     val taille = LocalSize.current
     val moment = when {
-        cours.debut <= maintenant -> "En cours, jusqu'à ${cours.fin.format(HM)}"
+        cours.debut <= maintenant -> (if (taille.width < 170.dp) "Jusqu'à " else "En cours, jusqu'à ") + cours.fin.format(HM)
         cours.debut.toLocalDate() == maintenant.toLocalDate() -> "À ${cours.debut.format(HM)}"
         else -> "${majuscule(cours.debut.toLocalDate().nom())} à ${cours.debut.format(HM)}"
     }
@@ -113,9 +114,10 @@ private fun Devoirs(teintes: Teintes, eleve: Eleve?) {
                 Text(majuscule(ligne.nom()), style = style(teintes.accent, 12, gras = true), modifier = GlanceModifier.padding(top = 6.dp, bottom = 2.dp))
             } else {
                 val devoir = ligne as Devoir
-                Column {
-                    Row {
-                        Text(devoir.matiere, maxLines = 1, style = style(teintes.texte, 13))
+                Column(modifier = GlanceModifier.fillMaxWidth()) {
+                    Row(modifier = GlanceModifier.fillMaxWidth()) {
+                        // La matière prend la place restante : « Contrôle » n'est jamais coupé.
+                        Text(devoir.matiere, maxLines = 1, style = style(teintes.texte, 13), modifier = GlanceModifier.defaultWeight())
                         if (devoir.interro) {
                             Spacer(GlanceModifier.width(6.dp))
                             Text("Contrôle", style = style(teintes.accent, 12, gras = true))

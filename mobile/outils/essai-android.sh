@@ -40,6 +40,10 @@ vivant
 adb shell cmd statusbar expand-notifications
 sleep 4
 capture 2-notifications
+# Le groupe de l'application, déplié (chevron à droite de son titre).
+adb shell input tap 945 1176
+sleep 3
+capture 2b-notifications-depliees
 adb shell cmd statusbar collapse
 sleep 2
 adb shell input keyevent KEYCODE_HOME
@@ -60,5 +64,6 @@ vivant
 
 # Ce qui a été programmé et les notifications posées.
 adb shell dumpsys alarm | grep -A3 "$paquet" | head -40 > "$sortie/alarmes.txt" || true
-adb shell dumpsys notification --noredact | grep -E "pkg=$paquet|android.title|android.text=|flags=|channel=" | head -80 > "$sortie/notifications.txt" || true
+adb shell dumpsys notification --noredact | awk -v p="pkg=$paquet " '/NotificationRecord\(/{ici=index($0,p)>0} ici && /android.title=|android.text=|^ *flags=|channel=/' > "$sortie/notifications.txt" || true
+adb logcat -d -s cd-essai > "$sortie/live-update.txt" || true
 adb logcat -d | grep -E "CONSOLE|AndroidRuntime" | grep -iv "datadog" | tail -80 > "$sortie/console.txt" || true

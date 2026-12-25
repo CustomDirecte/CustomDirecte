@@ -1,0 +1,49 @@
+# Applications Android et iOS
+
+EcoleDirecte avec CustomDirecte dans une application, avec en plus : barre de navigation en bas, notifications, suivi du
+cours en cours et widgets. L'interface injectée est la même que celle de l'extension (`src/`), complétée par `web/`.
+
+| Dossier | Contenu |
+|---|---|
+| `web/` | Ce qui s'ajoute à l'extension sur téléphone |
+| `android/` | Application Android (Kotlin, Glance) |
+| `ios/` | Application iOS (Swift, WidgetKit, ActivityKit), projet fabriqué par XcodeGen |
+| `outils/` | Fabrication du code injecté, essais sur émulateur et simulateur |
+| `docs/` | [Audit ergonomique](docs/audit.md), [choix techniques](docs/choix-techniques.md), [fonctions](docs/fonctionnalites.md) |
+
+## Obtenir les fichiers
+
+Sur GitHub, onglet **Actions**, « Applications mobiles » : chaque envoi sur la branche `mobile` produit les artefacts
+`android` (les APK), `ios` (l'IPA) et les captures des essais.
+
+- `CustomDirecte.apk` : à installer sur le téléphone en autorisant les « sources inconnues ».
+- `CustomDirecte-essai.apk` : version de débogage, avec des données fictives sur demande. Pas pour un usage réel.
+- `CustomDirecte.ipa` : à installer avec [AltStore](https://altstore.io) ou [SideStore](https://sidestore.io). Garde
+  l'extension quand l'outil le demande, sinon il n'y a ni widgets ni Live Activity. Détails et limites dans les
+  [choix techniques](docs/choix-techniques.md#signature-et-installation).
+
+Chaque compilation signe l'APK avec une clé de débogage neuve : pour installer une version plus récente, désinstalle
+d'abord l'ancienne.
+
+## Compiler soi-même
+
+Android (JDK 17 et SDK Android) :
+
+```sh
+gradle -p mobile/android testDebugUnitTest assembleRelease
+```
+
+iOS (sur un Mac, avec Xcode et XcodeGen) :
+
+```sh
+node mobile/outils/construire-web.cjs --vers mobile/ios/CustomDirecte/customdirecte.js
+cd mobile/ios && xcodegen
+```
+
+## Essayer l'interface dans un navigateur
+
+```sh
+node mobile/outils/construire-web.cjs --demo
+```
+
+produit `mobile/web/dist/customdirecte.js`, à exécuter au début d'une page d'EcoleDirecte.

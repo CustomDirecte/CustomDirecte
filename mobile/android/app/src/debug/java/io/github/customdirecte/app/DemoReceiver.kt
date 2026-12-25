@@ -1,8 +1,11 @@
 package io.github.customdirecte.app
 
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -81,5 +84,18 @@ private object Demo {
         val eleve = agenda.eleves.first()
         Notifications.rappel(c, "", eleve.cours!![1])
         Notifications.devoirs(c, "", Logique.devoirsPourDemain(eleve.devoirs!!, aujourdhui))
+        promotion(c)
+    }
+
+    /** Ce qu'Android 16 pense du suivi comme « Live Update », dans le journal. */
+    private fun promotion(c: Context) {
+        if (Build.VERSION.SDK_INT < 36) return
+        val gestion = c.getSystemService(NotificationManager::class.java)
+        val suivi = gestion.activeNotifications.firstOrNull { it.id == 1 }?.notification
+        Log.i(
+            "cd-essai",
+            "live update : autorisées=${gestion.canPostPromotedNotifications()} " +
+                "admissible=${suivi?.hasPromotableCharacteristics()} drapeaux=${suivi?.flags}",
+        )
     }
 }

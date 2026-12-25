@@ -28,7 +28,7 @@ mobile/web/ ──────┘
 ## Pont entre la page et l'application
 
 La page envoie des messages (`window.cdNatif` sur Android, `webkit.messageHandlers.cd` sur iOS), acceptés du seul site
-d'EcoleDirecte. L'application reçoit : l'emploi du temps des deux semaines à venir, les devoirs, la liste des notes, les
+d'EcoleDirecte. L'application reçoit : l'emploi du temps de la semaine en cours et des deux suivantes, les devoirs, la liste des notes, les
 réglages de l'application et les fichiers à enregistrer. Elle n'envoie rien ailleurs : la seule connexion réseau est
 celle du site.
 
@@ -45,7 +45,7 @@ mots de passe du téléphone.
 Elles viennent d'une copie locale, mise à jour :
 
 1. à chaque ouverture de l'application ;
-2. si tu l'actives, en arrière-plan : la page est chargée sans écran et le site se reconnecte lui-même.
+2. en arrière-plan, sauf si tu le désactives : la page est chargée sans écran et le site se reconnecte lui-même.
    Android l'exécute toutes les quelques heures ; iOS décide seul du moment, sans garantie.
 
 Sans serveur, pas de notification envoyée « à l'instant » : une nouvelle note ou un cours annulé sont vus à la

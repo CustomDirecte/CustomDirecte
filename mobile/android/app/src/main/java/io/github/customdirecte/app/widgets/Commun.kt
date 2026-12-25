@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
@@ -114,7 +115,8 @@ fun Fond(page: String, contenu: @Composable ColumnScope.(Options, Teintes, Eleve
         ?: agenda.eleves.firstOrNull()
     Column(
         modifier = GlanceModifier.fillMaxSize().appWidgetBackground().background(teintes.fond).cornerRadius(20.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            // Sur une seule rangée, les marges se resserrent pour garder la salle.
+            .padding(horizontal = 14.dp, vertical = if (LocalSize.current.height < 90.dp) 5.dp else 10.dp)
             .clickable(actionStartActivity<MainActivity>(actionParametersOf(CLE_PAGE to page))),
     ) { contenu(options, teintes, eleve) }
 }

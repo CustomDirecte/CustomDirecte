@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 /* Le dessin des widgets et du suivi, à part pour que les tests puissent le photographier. */
