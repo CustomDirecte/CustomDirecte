@@ -99,6 +99,8 @@ object Notifications {
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 ),
             )
+        // Android 16.0 ne promeut en « Live Update » qu'une notification colorée ; les versions suivantes l'interdisent.
+        if (Build.VERSION.SDK_INT == 36 && Build.VERSION.SDK_INT_FULL == Build.VERSION_CODES_FULL.BAKLAVA) b.setColorized(true)
         when (suivi) {
             is Logique.Suivi.EnCours -> {
                 val cours = suivi.cours
