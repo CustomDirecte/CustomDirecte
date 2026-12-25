@@ -13,11 +13,11 @@
     id: "onglets",
     groupe: "notes",
     nom: "Onglets d'analyse",
-    description: "Trois onglets de plus dans la page Notes, pour comprendre tes résultats et savoir quoi travailler.",
+    mots: "statistiques classe progression objectifs",
     reglages: [
-      { nom: "analyse", type: "oui", libelle: "Analyse", defaut: true, aide: "Ce qui pèse sur ta moyenne, ta place dans la classe, tes priorités." },
-      { nom: "progression", type: "oui", libelle: "Progression", defaut: true, aide: "Ta moyenne au fil des notes et d'une période à l'autre." },
-      { nom: "objectifs", type: "oui", libelle: "Objectifs", defaut: true, aide: "La note à viser au prochain devoir pour atteindre ton but." },
+      { nom: "analyse", type: "oui", libelle: "Analyse", defaut: true },
+      { nom: "progression", type: "oui", libelle: "Progression", defaut: true },
+      { nom: "objectifs", type: "oui", libelle: "Objectifs", defaut: true },
     ],
     changer: () => CD.site.notes.actualiser(),
   });
@@ -78,7 +78,7 @@
 
     const poids = matieres.filter((m) => analyse.influence.get(m.cle) !== null).sort((a, b) => analyse.influence.get(b.cle) - analyse.influence.get(a.cle));
     if (poids.length > 1) {
-      blocs.push(section("Ce qui pèse sur ta moyenne générale", "Points que chaque matière ajoute ou retire, avec son coefficient.",
+      blocs.push(section("Ce qui pèse sur ta moyenne générale", "",
         graphes.legende(["cd-plus-barre", "Fait monter"], ["cd-moins", "Fait baisser"]),
         graphes.influences(poids.map((m) => ({ nom: m.nom, valeur: analyse.influence.get(m.cle), detail: `${m.affichee}/20, coefficient ${CD.formater(m.coef)}`, ouvrir: ouvrir(m) })))));
     }
@@ -88,7 +88,7 @@
     if (comparables.length) {
       const lignes = comparables.map((m) => ({ nom: m.nom, moi: m.moyenne, classe: CD.nombre(m.classe), min: CD.nombre(m.min), max: CD.nombre(m.max), ouvrir: ouvrir(m) }))
         .sort((a, b) => (b.moi - b.classe) - (a.moi - a.classe));
-      blocs.push(section("Toi et la classe", "De 0 à 20. Le chiffre est ton écart avec la moyenne de la classe.",
+      blocs.push(section("Toi et la classe", "Le chiffre est ton écart avec la classe.",
         graphes.legende(["cd-moi", "Toi"], ["cd-classe", "Moyenne de la classe"], ...(lignes.some((l) => l.min !== null) ? [["cd-etendue", "De la plus basse à la plus haute"]] : [])),
         graphes.etendues(lignes)));
     }
@@ -96,11 +96,11 @@
     const notes = donnees.matieres.flatMap((m) => m.notes).filter((n) => n.ramenee !== null);
     const deux = creer("div", { className: "cd-deux" });
     if (notes.length > 3) {
-      deux.append(section("Répartition de tes notes", `${notes.length} notes, ramenées sur 20.`,
+      deux.append(section("Répartition de tes notes", "",
         graphes.repartition(TRANCHES.map(([de, a, nom]) => ({ nom, nombre: notes.filter((n) => n.ramenee >= de && n.ramenee < a).length, texte: `de ${nom}` })))));
     }
     if (analyse.leviers.length > 1) {
-      deux.append(section("Où un point de plus rapporte le plus", "Effet sur ta moyenne générale.",
+      deux.append(section("Où un point de plus rapporte le plus", "",
         creer("ol", { className: "cd-leviers" }, ...analyse.leviers.slice(0, 5).map(({ matiere, gain }) => creer("li", {},
           creerAction(matiere.nom, ouvrir(matiere), "btn-link cd-lien"), creer("span", { className: "cd-secret", textContent: matiere.affichee }), creer("b", { textContent: CD.signer(gain) }))))));
     }
@@ -141,7 +141,7 @@
       };
       choix.addEventListener("change", tracer);
       tracer();
-      blocs.push(section("Au fil des notes", "Ta moyenne après chaque nouvelle note.", creer("div", { className: "cd-filtre" }, choix), zone));
+      blocs.push(section("Au fil des notes", "", creer("div", { className: "cd-filtre" }, choix), zone));
 
       const marquants = etapes.filter((e) => e.ecart !== 0);
       const listeEffets = (liste) => creer("ol", { className: "cd-leviers" }, ...liste.map((e) => creer("li", {},
@@ -150,8 +150,8 @@
       const bas = marquants.filter((e) => e.ecart < 0).sort((a, b) => a.ecart - b.ecart).slice(0, 4);
       if (hauts.length || bas.length) {
         blocs.push(creer("div", { className: "cd-deux" },
-          hauts.length > 0 && section("Les notes qui t'ont le plus aidé", "Effet sur la générale au moment de la note.", listeEffets(hauts)),
-          bas.length > 0 && section("Les notes qui t'ont le plus coûté", "Effet sur la générale au moment de la note.", listeEffets(bas))));
+          hauts.length > 0 && section("Les notes qui t'ont le plus aidé", "", listeEffets(hauts)),
+          bas.length > 0 && section("Les notes qui t'ont le plus coûté", "", listeEffets(bas))));
       }
     }
     const comparaison = comparerPeriodes();
@@ -168,7 +168,7 @@
       return creer("td", { className: "cd-secret" }, valeur === null ? "–" : CD.formater(valeur), ecart ? creer("small", { className: ecart > 0 ? "cd-plus-haut" : "cd-plus-bas", textContent: CD.signer(ecart) }) : null);
     };
     const rangee = (nom, valeurs) => creer("tr", {}, creer("th", { scope: "row", textContent: nom }), ...valeurs.map((v, i) => cellule(v, i ? valeurs[i - 1] : null)));
-    return section("D'une période à l'autre", "L'écart est calculé avec la période précédente.", creer("div", { className: "cd-defile" }, creer("table", { className: "cd-table" },
+    return section("D'une période à l'autre", "", creer("div", { className: "cd-defile" }, creer("table", { className: "cd-table" },
       creer("thead", {}, creer("tr", {}, creer("th", { scope: "col", textContent: "Matière" }), ...periodes.map((p) => creer("th", { scope: "col", textContent: p.periode })))),
       creer("tbody", {}, ...[...noms].map(([cle, nom]) => rangee(nom, periodes.map((p) => p.matieres.find((m) => m.cle === cle)?.moyenne ?? null)))),
       CD.affichageActif("generale") && creer("tfoot", {}, rangee("Moyenne générale", periodes.map((p) => p.generale.moyenne))))));
@@ -225,7 +225,7 @@
     coef.addEventListener("input", () => { if (coef.checkValidity() && coef.value) actualiser(); });
     actualiser();
 
-    return [section("Tes objectifs", "Écris la moyenne que tu vises. Tes objectifs restent dans ce navigateur.",
+    return [section("Tes objectifs", "",
       creer("label", { className: "cd-filtre" }, creer("span", { textContent: "Coefficient du prochain devoir" }), coef),
       creer("div", { className: "cd-defile" }, creer("table", { className: "cd-table cd-objectifs" },
         creer("thead", {}, creer("tr", {}, ...["Matière", "Moyenne", "", "Objectif", "Ce qu'il te faut"].map((t) => (t ? creer("th", { scope: "col", textContent: t }) : creer("td"))))),

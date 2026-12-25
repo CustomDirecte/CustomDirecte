@@ -10,11 +10,11 @@
   const { creer, creerAction } = CD;
 
   const PAGES = {
-    notes: { titre: "Notes", icone: "chart-column", intro: "Le tableau, les moyennes et tout ce qui aide à comprendre tes résultats." },
-    cours: { titre: "Cours et devoirs", icone: "calendar-days", intro: "L'emploi du temps et le cahier de textes." },
-    confort: { titre: "Confort", icone: "house", intro: "La place à l'écran et la navigation." },
-    apparence: { titre: "Apparence", icone: "palette", intro: "Choisis un thème, puis ajuste ce que tu veux." },
-    donnees: { titre: "Mes données", icone: "user", intro: "Ce que l'extension garde dans ce navigateur." },
+    notes: { titre: "Notes", icone: "chart-column" },
+    cours: { titre: "Cours et devoirs", icone: "calendar-days" },
+    confort: { titre: "Confort", icone: "house" },
+    apparence: { titre: "Apparence", icone: "palette" },
+    donnees: { titre: "Mes données", icone: "user" },
   };
 
   let ecran = null; // { aller, actualiser } quand le volet est ouvert
@@ -22,10 +22,10 @@
   /* ── Volet ── */
 
   function creerPage(id, champs) {
-    const { titre, intro } = PAGES[id];
+    const { titre } = PAGES[id];
     const contenu = id === "donnees" ? CD.creerPageDonnees() : id === "apparence" ? CD.creerPageApparence(champs)
       : CD.modules().filter((m) => m.groupe === id).map((m) => CD.creerBlocModule(m, champs));
-    return creer("section", { className: "cd-page", attributs: { "aria-label": titre } }, creer("h3", { textContent: titre }), creer("p", { className: "cd-aide", textContent: intro }), creer("div", { className: "cd-blocs" }, ...contenu));
+    return creer("section", { className: "cd-page", attributs: { "aria-label": titre } }, creer("h3", { textContent: titre }), creer("div", { className: "cd-blocs" }, ...contenu));
   }
 
   const sansAccent = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -92,7 +92,7 @@
           if (!filtrer(contenu, texte)) contenu.replaceChildren(creer("p", { className: "cd-aide", role: "status", textContent: `Aucun réglage pour « ${texte} ». Essaie un mot plus simple, comme « couleur » ou « moyenne ».` }));
         });
         corps.append(creer("nav", { attributs: { "aria-label": "Pages des réglages" } }, recherche, ...liens.map(([, b]) => b)), contenu);
-        pied.append(creer("p", { className: "cd-aide", textContent: "Tout s'enregistre automatiquement dans ce navigateur." }), creerAction("Fermer", fermer, "btn-primary ms-auto"));
+        pied.append(creerAction("Fermer", fermer, "btn-primary ms-auto"));
         ecran = { aller, actualiser, fermer };
         aller(courante);
       },

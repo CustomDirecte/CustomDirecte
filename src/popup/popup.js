@@ -59,7 +59,6 @@ async function demarrer() {
   if (CSS.supports("color", etat.couleur)) document.documentElement.style.setProperty("--base", etat.couleur);
   document.documentElement.dataset.mode = etat.sombre ? "sombre" : "clair";
   $("#actif").hidden = false;
-  $("#actif small").textContent = etat.actif ? "Allumée." : "Coupée : EcoleDirecte est comme à l'origine.";
   $("#demo").hidden = !etat.demoDisponible;
   for (const saisie of document.querySelectorAll("input")) {
     saisie.checked = etat[saisie.name];

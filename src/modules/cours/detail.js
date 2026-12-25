@@ -12,7 +12,7 @@
     id: "detailCours",
     groupe: "cours",
     nom: "Fiche de cours",
-    description: "Un clic sur un cours montre les devoirs à rendre et ce qui a été fait en classe.",
+    description: "Clique sur un cours pour voir ses devoirs.",
   });
 
   const estPasse = (date) => CD.iso(date) < CD.iso(new Date());

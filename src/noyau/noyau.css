@@ -19,7 +19,7 @@
 }
 
 /* Dark Reader ne lit pas les styles d'une extension : le mode sombre se choisit ici. */
-html[data-darkreader-scheme="dark"] {
+html[data-cd-sombre] {
   --cd-accent: color-mix(in oklab, var(--ed-primary, #7c3aed) 62%, white);
   --cd-accent-encre: #10131a;
   --cd-surface: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 5%);

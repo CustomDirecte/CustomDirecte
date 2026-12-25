@@ -113,7 +113,8 @@
    * @param {string} def.id
    * @param {string} def.groupe - Page des réglages : "notes", "cours", "confort", "apparence".
    * @param {string} def.nom
-   * @param {string} def.description - Une phrase : ce que l'élève y gagne.
+   * @param {string} [def.description] - Une phrase, seulement si le nom ne dit pas ce que fait le module.
+   * @param {string} [def.mots] - Mots en plus pour la recherche des réglages, jamais affichés.
    * @param {boolean} [def.defaut] - Allumé au départ (oui par défaut).
    * @param {object[]} [def.reglages] - `nom`, `type`, `libelle`, `defaut`, et selon le type `choix`, `min`, `max`,
    *   `pas`, `unite`. Au choix : `aide`, `attribut` (visible du CSS), `si` (condition d'affichage).

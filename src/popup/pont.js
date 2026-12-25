@@ -17,7 +17,7 @@ const lireInterrupteurs = () => ({
   problemes: JSON.parse(document.documentElement.dataset.cdEtat ?? "{}").problemes ?? [],
   // Pour que le menu de l'icône suive le thème de la page.
   couleur: getComputedStyle(document.documentElement).getPropertyValue("--ed-primary").trim(),
-  sombre: document.documentElement.dataset.darkreaderScheme === "dark",
+  sombre: "cdSombre" in document.documentElement.dataset,
 });
 
 /** @param {"actif"|"demo"} nom */

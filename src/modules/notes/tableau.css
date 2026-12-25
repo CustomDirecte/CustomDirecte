@@ -46,7 +46,7 @@ ed-eleve-evaluations td.sousmatiere .nommatiere.cd-matiere { margin-left: auto; 
 [data-cd-niveau="haut"] { --cd-n: var(--cd-n-haut); }
 [data-cd-niveau] { --cd-n-encre: var(--cd-n); --cd-n-fond: color-mix(in srgb, var(--cd-n) 13%, #fff); }
 
-html[data-darkreader-scheme="dark"] [data-cd-niveau] {
+html[data-cd-sombre] [data-cd-niveau] {
   --cd-n-encre: color-mix(in oklab, var(--cd-n) 40%, white);
   --cd-n-fond: color-mix(in oklab, var(--cd-n) 42%, var(--cd-fond-sombre, #181a1b));
 }

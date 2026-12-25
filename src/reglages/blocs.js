@@ -1,18 +1,18 @@
 /**
- * @fileOverview Blocs des réglages : un module = un interrupteur, une phrase, et ses réglages rangés dessous.
+ * @fileOverview Blocs des réglages : un module = un interrupteur et ses réglages rangés dessous.
  */
 
 (() => {
   if (!CD.extensionActive) return;
   const { creer } = CD;
 
-  /** Bloc repliable : titre, phrase, commande à droite, réglages dessous. */
-  CD.creerBloc = ({ id, icone, titre, description, commande, reglages, ouvert }) => {
+  /** Bloc repliable : titre, phrase si le titre ne suffit pas, commande à droite, réglages dessous. */
+  CD.creerBloc = ({ id, icone, titre, description, mots, commande, reglages, ouvert }) => {
     const contenu = creer("div", { className: "cd-bloc-contenu", id: `cd-bloc-${id}` }, ...reglages);
     const nom = `cd-bloc-titre-${id}`;
-    const texte = [icone && CD.icone(icone, 20), creer("span", {}, creer("b", { textContent: titre, id: nom }), creer("small", { textContent: description }))];
+    const texte = [icone && CD.icone(icone, 20), creer("span", {}, creer("b", { textContent: titre, id: nom }), description ? creer("small", { textContent: description }) : null)];
     const element = creer("section", { className: "cd-bloc", attributs: { "aria-labelledby": nom } });
-    element.dataset.recherche = `${titre} ${description}`;
+    element.dataset.recherche = [titre, description, mots].filter(Boolean).join(" ");
     const deplier = (oui) => { element.dataset.ouvert = String(oui); if (tete.localName === "button") tete.ariaExpanded = String(oui); };
     const tete = creer(reglages.length ? "button" : "div", { className: "cd-bloc-tete" }, ...texte, reglages.length ? CD.icone("chevron-down", 18) : null);
     if (reglages.length) {
@@ -46,7 +46,7 @@
       champs.push(champ);
       return champ.element;
     });
-    const bloc = CD.creerBloc({ id: def.id, titre: def.nom, description: def.description, commande: interrupteur, reglages });
+    const bloc = CD.creerBloc({ id: def.id, titre: def.nom, description: def.description, mots: def.mots, commande: interrupteur, reglages });
     const actualiser = () => {
       const actif = CD.actif(def.id);
       interrupteur.checked = actif;

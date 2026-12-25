@@ -12,7 +12,7 @@
     id: "graphes",
     groupe: "notes",
     nom: "Graphiques plus lisibles",
-    description: "Les graphiques d'EcoleDirecte redessinés : ta moyenne, celle de la classe et l'écart entre les deux.",
+    mots: "courbe radar classe",
     changer: () => CD.site.graphiques.redessiner(),
   });
 

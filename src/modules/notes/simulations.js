@@ -14,7 +14,7 @@
     id: "simulateur",
     groupe: "notes",
     nom: "Simulateur de notes",
-    description: "Ajoute des notes fictives ou change une vraie note pour voir l'effet sur tes moyennes. Rien n'est envoyé à EcoleDirecte.",
+    mots: "notes fictives simuler modifier",
     reglages: [
       { nom: "bouton", type: "choix", libelle: "Bouton + dans le tableau", attribut: true, defaut: "survol", choix: { survol: "Au survol de la ligne", toujours: "Toujours visible" } },
       { nom: "memoriser", type: "oui", libelle: "Garder les simulations après rechargement", defaut: true },

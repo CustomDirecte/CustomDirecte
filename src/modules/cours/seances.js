@@ -15,10 +15,10 @@
     id: "seances",
     groupe: "cours",
     nom: "Repères du cahier de textes",
-    description: "Des icônes sur les jours : devoirs terminés, contenu de séance.",
+    mots: "icônes jours devoirs",
     reglages: [
       { nom: "faits", type: "oui", libelle: "Coche verte quand tous les devoirs sont faits", defaut: true },
-      { nom: "contenu", type: "oui", libelle: "Jours avec contenu de séance", defaut: true, aide: "Demande au site les jours passés de la semaine affichée." },
+      { nom: "contenu", type: "oui", libelle: "Jours avec contenu de séance", defaut: true },
       { nom: "calendrier", type: "oui", libelle: "Repères aussi dans le calendrier", defaut: true },
     ],
     changer() { cahier.semaines().forEach(suivre); peindreCalendrier().catch(CD.signaler); },
