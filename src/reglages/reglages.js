@@ -9,7 +9,8 @@
   if (!CD.extensionActive) return;
   const { creer, creerAction } = CD;
 
-  const PAGES = {
+  // Les applications mobiles y ajoutent leur page, avec `contenu(champs)` qui en donne les blocs.
+  const PAGES = CD.PAGES_REGLAGES = {
     notes: { titre: "Notes", icone: "chart-column" },
     cours: { titre: "Cours et devoirs", icone: "calendar-days" },
     confort: { titre: "Confort", icone: "house" },
@@ -23,8 +24,8 @@
 
   function creerPage(id, champs) {
     const { titre } = PAGES[id];
-    const contenu = id === "donnees" ? CD.creerPageDonnees() : id === "apparence" ? CD.creerPageApparence(champs)
-      : CD.modules().filter((m) => m.groupe === id).map((m) => CD.creerBlocModule(m, champs));
+    const contenu = PAGES[id].contenu?.(champs) ?? (id === "donnees" ? CD.creerPageDonnees() : id === "apparence" ? CD.creerPageApparence(champs)
+      : CD.modules().filter((m) => m.groupe === id).map((m) => CD.creerBlocModule(m, champs)));
     return creer("section", { className: "cd-page", attributs: { "aria-label": titre } }, creer("h3", { textContent: titre }), creer("div", { className: "cd-blocs" }, ...contenu));
   }
 

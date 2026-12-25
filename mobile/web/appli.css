@@ -1,0 +1,217 @@
+/*
+ * EcoleDirecte au doigt. Tout est sous `html[data-cd-appli]` : l'extension sur ordinateur ne change pas.
+ * Les marges de l'encoche et de la barre de gestes sont posées par l'application, autour de la page.
+ */
+
+html[data-cd-appli] {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--cd-accent) 18%, transparent);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html[data-cd-appli], html[data-cd-appli] body { overscroll-behavior: none; }
+html[data-cd-appli] :is(button, a, label, summary, [role="tab"], [role="button"]) { touch-action: manipulation; }
+/* Le doigt ne survole pas : l'appui se voit. */
+html[data-cd-appli] :is(.btn, .cd-nav-bouton, .item-menu):active { filter: brightness(0.93); }
+
+/* ── Cadre : barre du haut compacte, pied de page retiré une fois connecté ── */
+
+html[data-cd-appli][data-cd-barre] #header-commun { height: 48px !important; min-height: 0; padding-block: 2px !important; }
+html[data-cd-appli][data-cd-barre] #header-commun img { width: auto; max-height: 26px; }
+/* Le menu s'ouvre par « Plus », en bas. */
+html[data-cd-appli][data-cd-barre] #header-commun ed-button-icon.d-xl-none { display: none !important; }
+html[data-cd-appli][data-cd-barre] ed-footer { display: none !important; }
+html[data-cd-appli][data-cd-barre] #main { padding-bottom: 76px !important; }
+html[data-cd-appli] #main :is(.row, .col, [class*="col-"]) { min-width: 0; }
+
+html[data-cd-appli] #main .entete-page { padding-block: 8px 6px !important; row-gap: 6px; }
+html[data-cd-appli] #main .entete-page h1 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
+html[data-cd-appli] #main .double-padding.ed-container { padding: 4px 8px !important; }
+html[data-cd-appli] #main .container-bg { padding: 10px !important; }
+html[data-cd-appli] #main .tab-content.main-container { padding: 6px !important; }
+
+/* Publicité de l'application officielle : elle recouvre « Me connecter ». */
+html[data-cd-appli] ed-login .autopromo { display: none !important; }
+
+/* ── Barre du bas ── */
+
+.cd-nav {
+  position: fixed;
+  z-index: 1030;
+  inset: auto 0 0;
+  display: flex;
+  gap: 2px;
+  height: 64px;
+  padding: 4px 4px 6px;
+  border-top: 1px solid var(--cd-trait);
+  background: var(--cd-surface);
+}
+.cd-nav-bouton {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--cd-encre-2);
+  font-size: 12px;
+  line-height: 1.1;
+}
+.cd-nav-bouton[aria-current="page"] { background: var(--cd-surface-3); color: var(--cd-accent); font-weight: 600; }
+.cd-nav-badge { position: absolute; top: 3px; left: calc(50% + 5px); min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #db0079; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; }
+html[data-cd-appli][data-cd-barre] .cd-demo { bottom: 76px; }
+
+/* ── Onglets et périodes : tous visibles, jamais de barre de défilement ── */
+
+html[data-cd-appli] .ed-tabs { overflow: visible !important; max-width: 100%; }
+html[data-cd-appli] .ed-tabs:not(.ed-tabs-pills) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 2px; }
+html[data-cd-appli] .ed-tabs.ed-tabs-pills { display: grid !important; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; }
+html[data-cd-appli] .ed-tabs > .ed-tab { justify-content: center; min-width: 0 !important; min-height: 44px; margin: 0 !important; padding: 4px !important; text-align: center; white-space: normal; }
+html[data-cd-appli] ed-tabs:has(> .ed-tabs-pills) { min-width: 0; }
+
+/* ── Tableaux en cartes ── */
+
+html[data-cd-appli] #main :is(.table-responsive, .table-responsive-lg, .tableReleve, .cd-defile):has(table.cd-cartes) { overflow: visible !important; }
+html[data-cd-appli] #main table.cd-cartes { display: block; width: 100% !important; min-width: 0 !important; margin: 0; border: 0; }
+html[data-cd-appli] #main table.cd-cartes > :is(colgroup, thead) { display: none; }
+html[data-cd-appli] #main table.cd-cartes > :is(tbody, tfoot) { display: block; border: 0; }
+html[data-cd-appli] #main table.cd-cartes > * > tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cd-surface);
+  box-shadow: 0 0 0 1px var(--cd-trait);
+}
+html[data-cd-appli] #main table.cd-cartes > * > tr > :is(td, th) {
+  display: flex;
+  flex-direction: column;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+html[data-cd-appli] #main table.cd-cartes > * > tr > [data-cd-vide] { display: none; }
+/* `:where` : les règles propres à un tableau, plus bas, passent devant. */
+html[data-cd-appli] #main table.cd-cartes > * > tr > :where(:not(:first-child)[data-cd-titre]:not([data-cd-titre=""]))::before { content: attr(data-cd-titre); color: var(--cd-encre-2); font-size: 12px; font-weight: 400; }
+html[data-cd-appli] #main table.cd-cartes > * > tr > :first-child { flex: 1 1 100%; font-size: 15px; }
+/* Une ligne « libellé : valeur » par colonne. */
+html[data-cd-appli] #main :is(ed-smart-table, ed-vie-scolaire, ed-cloud, ed-documents) table.cd-cartes > * > tr > :not(:first-child) { flex: 1 1 100%; flex-direction: row; gap: 12px; align-items: baseline; justify-content: space-between; }
+
+/* Évaluations : matière et moyenne en tête, les notes dessous, qui passent à la ligne. */
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.discipline { flex: 1 1 45%; align-items: flex-start; text-align: left !important; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.relevemoyenne { order: 1; align-items: flex-end; margin-left: auto; font-size: 19px; font-weight: 700; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.coef { order: 2; flex: 1 1 60%; flex-direction: row; gap: 4px; color: var(--cd-encre-2); font-size: 12px; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.graph { order: 2; margin-left: auto; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.notes { order: 3; flex: 1 1 100%; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > :is(td.relevemoyenne, td.graph, td.notes)::before { content: none; }
+html[data-cd-appli] #main table.releve.cd-cartes > tbody > tr > td.coef::before { font-size: 12px; }
+html[data-cd-appli] #main table.releve.cd-cartes button.note { min-width: 44px; min-height: 40px; }
+html[data-cd-appli] .valeur :is(sup, sub) { font-size: 11px; }
+
+/* Moyennes et progression : les valeurs côte à côte, leur titre au-dessus. */
+html[data-cd-appli] #main table.relevemoyenne.cd-cartes > * > tr > td:not(.discipline, .coef) { flex: 1 1 20%; align-items: center; }
+html[data-cd-appli] #main table.relevemoyenne.cd-cartes > * > tr > td.discipline { flex: 1 1 60%; }
+html[data-cd-appli] #main table.relevemoyenne.cd-cartes > * > tr > td.coef { flex-direction: row; gap: 4px; margin-left: auto; color: var(--cd-encre-2); font-size: 12px; }
+html[data-cd-appli] #main table.cd-table.cd-cartes > * > tr > :not(:first-child) { flex: 1 1 26%; }
+
+/* Sous-matières en retrait. */
+html[data-cd-appli] #main table.cd-cartes > tbody > tr.secondary { margin-left: 16px; }
+
+/* ── Fenêtres : un panneau qui monte du bas ── */
+
+html[data-cd-appli] modal-container .modal-dialog { display: flex; align-items: flex-end; width: 100%; max-width: 100% !important; min-height: 100%; margin: 0 !important; }
+html[data-cd-appli] modal-container .modal-dialog.modal-dialog-scrollable { height: 100%; }
+html[data-cd-appli] modal-container .modal-content { width: 100%; max-height: 92dvh; border: 0; border-radius: 20px 20px 0 0 !important; }
+html[data-cd-appli] modal-container .modal-dialog:not(.modal-dialog-scrollable) .modal-content { overflow-y: auto; }
+html[data-cd-appli] modal-container .modal-footer .btn { white-space: nowrap; }
+
+/* ── Menu « Plus » : panneau du bas, entrées à la taille du doigt ── */
+
+html[data-cd-appli] dialog.menu-dialog {
+  inset: auto 0 0 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 85dvh !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  border-radius: 20px 20px 0 0;
+}
+html[data-cd-appli] dialog.menu-dialog #container-menu { width: 100% !important; max-width: none; height: auto !important; max-height: none !important; overflow: visible !important; }
+/* Le site cale la liste sur la hauteur du tiroir : ici, c'est le panneau entier qui défile. */
+html[data-cd-appli] dialog.menu-dialog :is(.ed-menu-wrapper, li.ed-menu, .ed-menu-list-wrapper) { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+html[data-cd-appli] a.item-menu { display: flex; align-items: center; min-height: 48px; }
+
+/* ── Cibles d'au moins 44 px ── */
+
+html[data-cd-appli] :is(.btn:not(.btn-link, .note), .form-control, .form-select, .cd-segments button, .cd-choix, .cd-bloc-tete, .dropdown-item) { min-height: 44px; }
+html[data-cd-appli] :is(.cd-bouton-icone, .btn-icon) { min-width: 44px; min-height: 44px; }
+html[data-cd-appli] .cd-jour-devoirs .form-check-input, html[data-cd-appli] .cd-devoirs .form-check-input { width: 26px; height: 26px; }
+html[data-cd-appli] button.cd-barre-nom { min-height: 36px; }
+html[data-cd-appli] .cd-bilan { padding-block: 8px; }
+
+/* ── Notes : la barre d'outils tient sur une ligne ── */
+
+html[data-cd-appli] .cd-barre { flex-wrap: nowrap; }
+html[data-cd-appli] .cd-outil-simulations { margin-right: 0; font-size: 14px; }
+html[data-cd-appli] button.cd-outil-bac { font-size: 0; }
+html[data-cd-appli] button.cd-outil-bac::after { content: "Bac"; font-size: 14px; }
+
+/* ── Emploi du temps ── */
+
+html[data-cd-appli] .container-bg:has(> .cd-edt-actif) { padding: 6px !important; }
+html[data-cd-appli] .cd-jours { gap: 4px; overflow: visible; margin-bottom: 10px; }
+html[data-cd-appli] .cd-jours button { min-width: 0; padding: 6px 2px; }
+html[data-cd-appli] .cd-edt-date h2 { font-size: 17px; }
+html[data-cd-appli] .cd-edt-entete { gap: 8px; margin-bottom: 8px; }
+
+/* ── Cahier de textes ── */
+
+html[data-cd-appli] ed-cdt-eleve .cahierdetexte > .container-bg { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+html[data-cd-appli] ed-cdt-eleve .cdtnavigation, html[data-cd-appli] ed-cdt-eleve .contenuafaire { width: 100% !important; max-width: 100%; margin: 0; padding: 0 !important; }
+html[data-cd-appli] ed-cdt-eleve .cdtnavigation .card-body { padding: 0; }
+/* Sans devoir en retard, la liste vide garde ses marges. */
+html[data-cd-appli] ed-cdt-eleve #cdtnavigation-action:empty { display: none; }
+.cd-plier { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; margin-bottom: 8px; }
+html[data-cd-appli] .cdtnavigation:not(.cd-deplie) :is(#cdtnavigation-calendar, .cd-legende-jours) { display: none !important; }
+html[data-cd-appli] ed-cdt-eleve-onglets .cdt-eleve-onglets { flex-direction: column; align-items: stretch !important; }
+/* Les jours sur deux rangées entre les deux flèches. */
+html[data-cd-appli] ed-cdt-eleve-onglets .semaine { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+html[data-cd-appli] ed-cdt-eleve-onglets .ed-tabs.jours { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible !important; border-radius: 16px !important; }
+html[data-cd-appli] ed-cdt-eleve-onglets .jours .onglet-jour { flex: 1 1 0 !important; flex-direction: column; min-width: 0 !important; padding-inline: 2px !important; border-radius: 12px !important; font-size: 13px; }
+
+/* ── Messagerie : les dossiers en pastilles, les messages dès le haut ── */
+
+html[data-cd-appli] .messagerie-dossiers { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-cd-appli] .messagerie-dossiers > div, html[data-cd-appli] .messagerie-dossiers > div > div { display: contents !important; }
+html[data-cd-appli] .messagerie-dossiers hr { display: none; }
+html[data-cd-appli] .messagerie-dossiers .messagerie-dossier { display: flex; align-items: center; width: auto; min-height: 44px; border: 1px solid var(--cd-trait); border-radius: 22px; }
+html[data-cd-appli] .messagerie-dossiers .messagerie-dossier button { width: auto; min-height: 42px; }
+html[data-cd-appli] .messagerie-corps { gap: 10px !important; }
+
+/* ── Vie scolaire : les compteurs côte à côte ── */
+
+html[data-cd-appli] ul.compteurs-vs { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px !important; margin-block: 4px 12px !important; }
+html[data-cd-appli] ul.compteurs-vs > li { width: auto !important; min-width: 0; margin: 0; }
+html[data-cd-appli] ul.compteurs-vs > li > * { width: 100%; height: 100%; padding: 10px 4px !important; }
+
+/* ── Réglages ── */
+
+html[data-cd-appli] .cd-reglages nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+html[data-cd-appli] .cd-reglages nav input { grid-column: 1 / -1; }
+html[data-cd-appli] .cd-reglages nav button { flex-direction: column; gap: 2px; justify-content: center; min-height: 52px; padding: 4px; font-size: 12px; text-align: center; }
+/* Couper l'extension n'a pas de sens ici : rien ne permettrait de la rallumer. */
+html[data-cd-appli] .cd-bloc[aria-labelledby="cd-bloc-titre-couper"] { display: none; }
