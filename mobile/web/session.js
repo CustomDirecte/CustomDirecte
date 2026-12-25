@@ -24,9 +24,14 @@
   }
 
   let envoyee = session ? JSON.stringify(session) : "";
+  let ouverte = Boolean(sessionStorage.getItem("accounts"));
   let attente = 0;
   function copier() {
     clearTimeout(attente);
+    // La déconnexion : l'application efface aussi ce qu'elle a gardé pour les widgets.
+    const avant = ouverte;
+    ouverte = Boolean(sessionStorage.getItem("accounts"));
+    if (avant && !ouverte) CD.appli.envoyer("deconnexion");
     const copie = {};
     if (garder() && sessionStorage.getItem("accounts")) {
       for (const cle of CLES) {

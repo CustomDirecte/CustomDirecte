@@ -45,6 +45,8 @@ html[data-cd-appli] ed-login .autopromo { display: none !important; }
   border-top: 1px solid var(--cd-trait);
   background: var(--cd-surface);
 }
+html[data-cd-clavier] .cd-nav { display: none; }
+html[data-cd-clavier][data-cd-barre] #main { padding-bottom: 0 !important; }
 .cd-nav-bouton {
   position: relative;
   display: flex;

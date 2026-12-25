@@ -1,0 +1,77 @@
+# Les applications Android et iOS, depuis la branche « mobile ». Rien n'est publié : les fichiers sont des artefacts.
+name: Applications mobiles
+
+on:
+  push:
+    branches: [mobile]
+    paths: ["mobile/**", "src/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tests de l'extension
+        run: npm test
+      - name: Tests et compilation
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          gradle -p mobile/android --no-daemon testDebugUnitTest assembleDebug assembleRelease
+      - name: Ranger les APK
+        run: |
+          mkdir -p sortie
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk sortie/CustomDirecte.apk
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk sortie/CustomDirecte-essai.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: sortie/
+
+  emulateur:
+    name: Essai sur émulateur Android
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: android
+          path: sortie
+      - name: Accès à la virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Émulateur
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          outils="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-36;google_apis;x86_64"
+          # Sans réponse automatique : seules les licences déjà présentes sur la machine servent.
+          "$outils/sdkmanager" "$image" emulator platform-tools < /dev/null
+          echo no | "$outils/avdmanager" create avd -n essai -k "$image" -d pixel_7
+          "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+      - name: Essai
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mobile/outils/essai-android.sh sortie/CustomDirecte-essai.apk sortie/CustomDirecte.apk captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-android
+          path: captures/

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CustomDirecte</string>
+    <string name="widget_prochain">Prochain cours</string>
+    <string name="widget_journee">Journée</string>
+    <string name="widget_devoirs">Devoirs</string>
+</resources>

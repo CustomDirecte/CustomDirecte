@@ -1,6 +1,6 @@
 /**
  * @fileOverview Interface de téléphone : barre de navigation en bas, tableaux en cartes, calendrier repliable,
- * bouton retour, fichiers à enregistrer et couleurs de la barre du système. La mise en page est dans appli.css.
+ * bouton retour, fichiers à enregistrer, impression et couleurs de la barre du système. La mise en page est dans appli.css.
  */
 
 (() => {
@@ -170,6 +170,19 @@
       return evenement.type === "click" && prendre(this) ? true : dispatchEvent.call(this, evenement);
     };
     addEventListener("click", (e) => { if (prendre(e.target.closest?.("a[href]"))) e.preventDefault(); }, true);
+
+    // Le site télécharge ses documents en envoyant un formulaire : la vue web perdrait ce qu'il contient.
+    const telecharger = (formulaire) => {
+      const adresse = new URL(formulaire.action, location.href);
+      if (!/(^|\.)ecoledirecte\.com$/.test(adresse.hostname) || !/telechargement\.awp$/i.test(adresse.pathname)) return false;
+      appli.envoyer("telecharger", { url: adresse.href, champs: Object.fromEntries(new FormData(formulaire)) });
+      return true;
+    };
+    const { submit } = HTMLFormElement.prototype;
+    HTMLFormElement.prototype.submit = function () { if (!telecharger(this)) submit.call(this); };
+    addEventListener("submit", (e) => { if (telecharger(e.target)) e.preventDefault(); }, true);
+
+    window.print = () => appli.envoyer("imprimer");
   }
 
   /* ── Couleurs de la barre du système ── */
