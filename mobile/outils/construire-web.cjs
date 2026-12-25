@@ -3,7 +3,7 @@
  * les scripts et les styles de l'extension qui tournent dans la page (`src/manifest.json`), puis `mobile/web/`.
  *
  * Usage : node mobile/outils/construire-web.cjs [--demo] [--vers fichier]
- *   --demo : garde les données fictives (essais et captures)
+ *   --demo : version démo, avec le mode démo de l'extension toujours actif
  */
 
 const fs = require("fs");
@@ -29,6 +29,8 @@ function assembler() {
   const blocs = manifeste.content_scripts.filter((s) => s.world === "MAIN");
   const garder = (f) => demo || !f.startsWith("demo/");
   const scripts = [
+    // Avant l'extension : son mode démo lit ce choix en démarrant.
+    ...(demo ? [path.join(web, "demo.js")] : []),
     ...blocs.flatMap((b) => b.js).filter(garder).map((f) => path.join(source, f)),
     ...MOBILE.map((f) => path.join(web, f)),
   ];

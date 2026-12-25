@@ -69,6 +69,9 @@ html[data-cd-clavier][data-cd-barre] #main { padding-bottom: 0 !important; }
 .cd-nav-bouton[aria-current="page"] { background: var(--cd-surface-3); color: var(--cd-accent); font-weight: 600; }
 .cd-nav-badge { position: absolute; top: 3px; left: calc(50% + 5px); min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #db0079; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; }
 html[data-cd-appli][data-cd-barre] .cd-demo { bottom: 76px; }
+/* La version démo le reste : pas de « Quitter ». */
+html[data-cd-appli] .cd-demo { padding: 6px 16px; pointer-events: none; }
+html[data-cd-appli] .cd-demo button { display: none; }
 
 /* ── Onglets et périodes : tous visibles, jamais de barre de défilement ── */
 

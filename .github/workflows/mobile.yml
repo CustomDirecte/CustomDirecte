@@ -6,9 +6,19 @@ on:
     branches: [mobile]
     paths: ["mobile/**", "src/**", ".github/workflows/mobile.yml"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version à compiler (« demo » ajoute les données fictives)
+        type: choice
+        default: les-deux
+        options: [les-deux, normale, demo]
 
 permissions:
   contents: read
+
+env:
+  # Un envoi sur la branche compile les deux.
+  VERSION: ${{ inputs.version || 'les-deux' }}
 
 concurrency:
   group: mobile-${{ github.ref }}
@@ -28,20 +38,33 @@ jobs:
       - name: Tests et compilation
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
-          gradle -p mobile/android --no-daemon testDebugUnitTest assembleDebug assembleRelease
-      - name: Ranger les APK
-        run: |
-          mkdir -p sortie
-          cp mobile/android/app/build/outputs/apk/release/app-release.apk sortie/CustomDirecte.apk
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk sortie/CustomDirecte-essai.apk
+          mkdir -p sortie essai
+          compiler() { gradle -p mobile/android --no-daemon "$@"; }
+          apk=mobile/android/app/build/outputs/apk
+          if [ "$VERSION" != demo ]; then
+            compiler testDebugUnitTest assembleDebug assembleRelease
+            cp $apk/release/app-release.apk sortie/CustomDirecte.apk
+            cp $apk/debug/app-debug.apk essai/CustomDirecte-essai.apk
+          fi
+          if [ "$VERSION" != normale ]; then
+            compiler assembleDebug -Pdemo
+            cp $apk/debug/app-debug.apk sortie/CustomDirecte-demo.apk
+          fi
       - uses: actions/upload-artifact@v6
         with:
           name: android
           path: sortie/
+      - uses: actions/upload-artifact@v6
+        if: env.VERSION != 'demo'
+        with:
+          name: android-essai
+          path: essai/
 
   emulateur:
     name: Essai sur émulateur Android
     needs: android
+    # Les essais portent sur la version normale.
+    if: inputs.version != 'demo'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -50,6 +73,10 @@ jobs:
         with:
           name: android
           path: sortie
+      - uses: actions/download-artifact@v7
+        with:
+          name: android-essai
+          path: essai
       - name: Accès à la virtualisation
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -74,7 +101,9 @@ jobs:
       - name: Essai
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          mobile/outils/essai-android.sh sortie/CustomDirecte-essai.apk sortie/CustomDirecte.apk captures
+          demo=sortie/CustomDirecte-demo.apk
+          [ -f "$demo" ] || demo=""
+          mobile/outils/essai-android.sh essai/CustomDirecte-essai.apk sortie/CustomDirecte.apk captures $demo
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -90,28 +119,16 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Projet Xcode
-        run: |
-          node mobile/outils/construire-web.cjs --vers mobile/ios/CustomDirecte/customdirecte.js
-          brew install xcodegen
-          cd mobile/ios && xcodegen
+      - name: XcodeGen
+        run: brew install xcodegen
       - name: IPA (signature locale seulement, à installer avec AltStore ou SideStore)
-        working-directory: mobile/ios
         run: |
-          xcodebuild -project CustomDirecte.xcodeproj -scheme CustomDirecte -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' -derivedDataPath build/appareil CODE_SIGNING_ALLOWED=NO build -quiet
-          application="build/appareil/Build/Products/Release-iphoneos/CustomDirecte.app"
-          # La signature « - » ne permet pas d'installer : elle inscrit les autorisations (groupe des widgets)
-          # pour que l'outil qui signe à l'installation les retrouve.
-          codesign --force --sign - --entitlements Widgets/Widgets.entitlements "$application/PlugIns/Widgets.appex"
-          codesign --force --sign - --entitlements CustomDirecte/CustomDirecte.entitlements "$application"
-          mkdir -p sortie/Payload
-          cp -R "$application" sortie/Payload/
-          (cd sortie && zip -qry CustomDirecte.ipa Payload)
+          if [ "$VERSION" != demo ]; then mobile/outils/ipa.sh; fi
+          if [ "$VERSION" != normale ]; then mobile/outils/ipa.sh --demo; fi
       - uses: actions/upload-artifact@v6
         with:
           name: ios
-          path: mobile/ios/sortie/CustomDirecte.ipa
+          path: mobile/ios/sortie/*.ipa
       - name: Tests et captures sur simulateur
         working-directory: mobile/ios
         run: ../outils/essai-ios.sh "$GITHUB_WORKSPACE/captures"

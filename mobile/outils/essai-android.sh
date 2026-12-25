@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Essai sur un émulateur démarré : l'application se lance, les données fictives remplissent notifications et widgets.
-# Usage : essai-android.sh app-debug.apk app-release.apk dossier-des-captures
+# Usage : essai-android.sh app-debug.apk app-release.apk dossier-des-captures [app-demo.apk]
 set -euo pipefail
-debogage="$1"; publication="$2"; sortie="$3"
+debogage="$1"; publication="$2"; sortie="$3"; demo="${4:-}"
 paquet=io.github.customdirecte.app
 mkdir -p "$sortie"
 
@@ -73,6 +73,16 @@ adb shell am start -W -n $paquet/.ApercuActivity --ez config true
 sleep 8
 capture 6-reglages-widget
 vivant
+
+# La version démo s'installe à côté et démarre avec le bandeau « Données fictives ».
+if [ -n "$demo" ]; then
+  installer "$demo"
+  adb shell pm grant $paquet.demo android.permission.POST_NOTIFICATIONS
+  adb shell am start -W -n $paquet.demo/$paquet.MainActivity
+  sleep 40
+  capture 7-demo
+  adb shell pidof $paquet.demo >/dev/null
+fi
 
 # Ce qui a été programmé et les notifications posées.
 adb shell dumpsys alarm | grep -A3 "$paquet" | head -40 > "$sortie/alarmes.txt" || true

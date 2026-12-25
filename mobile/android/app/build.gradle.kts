@@ -6,6 +6,8 @@ plugins {
 // Le numéro de l'application suit celui de l'extension.
 val manifeste = groovy.json.JsonSlurper().parse(file("../../../src/manifest.json")) as Map<*, *>
 val numero = manifeste["version"] as String
+// `-Pdemo` : la version démo, à installer à côté de l'autre, avec le mode démo de l'extension toujours actif.
+val demo = providers.gradleProperty("demo").isPresent
 
 android {
     namespace = "io.github.customdirecte.app"
@@ -17,6 +19,11 @@ android {
         targetSdk = 36
         versionCode = numero.split(".").fold(0) { n, partie -> n * 100 + partie.toInt() }
         versionName = numero
+        manifestPlaceholders["nom"] = if (demo) "CustomDirecte démo" else "@string/app_name"
+        if (demo) {
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+        }
     }
     buildTypes {
         // Signée avec la clé de débogage de la machine qui compile : à installer à la main, pas pour une boutique.
@@ -32,7 +39,7 @@ android {
 // Le code injecté : celui de l'extension, plus mobile/web.
 val construireWeb = tasks.register<Exec>("construireWeb") {
     workingDir = rootDir
-    commandLine("node", "../outils/construire-web.cjs", "--vers", "app/src/main/assets/customdirecte.js")
+    commandLine(listOfNotNull("node", "../outils/construire-web.cjs", "--demo".takeIf { demo }, "--vers", "app/src/main/assets/customdirecte.js"))
 }
 tasks.named("preBuild") { dependsOn(construireWeb) }
 

@@ -9,6 +9,8 @@ settings:
     MARKETING_VERSION: "4.1.0"
     CURRENT_PROJECT_VERSION: "40100"
     TARGETED_DEVICE_FAMILY: "1"
+    # La version démo le remplace à la compilation (mobile/outils/ipa.sh).
+    NOM_AFFICHE: CustomDirecte
 targets:
   CustomDirecte:
     type: application
@@ -22,7 +24,7 @@ targets:
     info:
       path: CustomDirecte/Info.plist
       properties:
-        CFBundleDisplayName: CustomDirecte
+        CFBundleDisplayName: $(NOM_AFFICHE)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: fr
@@ -59,7 +61,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: CustomDirecte
+        CFBundleDisplayName: $(NOM_AFFICHE)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: fr

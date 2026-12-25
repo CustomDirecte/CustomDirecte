@@ -14,10 +14,17 @@ cours en cours et widgets. L'interface injectée est la même que celle de l'ext
 ## Obtenir les fichiers
 
 Sur GitHub, onglet **Actions**, « Applications mobiles » : chaque envoi sur la branche `mobile` produit les artefacts
-`android` (les APK), `ios` (l'IPA) et les captures des essais.
+`android` (les APK), `ios` (les IPA) et les captures des essais.
 
-- `CustomDirecte.apk` : à installer sur le téléphone en autorisant les « sources inconnues ».
-- `CustomDirecte-essai.apk` : version de débogage, avec des données fictives sur demande. Pas pour un usage réel.
+Il y a deux versions. La version **démo** ajoute des cours, devoirs et notes fictifs à ton compte, comme le mode démo de
+l'extension : utile quand le compte est vide. La version normale n'a pas ce mode. Rien à activer dans l'application.
+
+| Fichier | Version |
+|---|---|
+| `CustomDirecte.apk`, `CustomDirecte.ipa` | Normale |
+| `CustomDirecte-demo.apk`, `CustomDirecte-demo.ipa` | Démo |
+
+- APK : à installer sur le téléphone en autorisant les « sources inconnues ». La démo s'installe à côté de la normale.
 - `CustomDirecte.ipa` : à installer avec [AltStore](https://altstore.io) ou [SideStore](https://sidestore.io). Garde
   l'extension quand l'outil le demande, sinon il n'y a ni widgets ni Live Activity. Détails et limites dans les
   [choix techniques](docs/choix-techniques.md#signature-et-installation).
@@ -37,18 +44,23 @@ d'abord l'ancienne.
 
 ## Compiler soi-même
 
-Android (JDK 17 et SDK Android) :
+Android (JDK 17 et SDK Android), en ajoutant `-Pdemo` pour la version démo :
 
 ```sh
 gradle -p mobile/android testDebugUnitTest assembleRelease
+gradle -p mobile/android assembleDebug -Pdemo
 ```
 
-iOS (sur un Mac, avec Xcode et XcodeGen) :
+iOS (sur un Mac, avec Xcode et XcodeGen), en ajoutant `--demo` pour la version démo :
 
 ```sh
-node mobile/outils/construire-web.cjs --vers mobile/ios/CustomDirecte/customdirecte.js
-cd mobile/ios && xcodegen
+mobile/outils/ipa.sh
+mobile/outils/ipa.sh --demo
 ```
+
+Les deux IPA ont le même identifiant : installer l'un remplace l'autre.
+
+Sur GitHub, « Run workflow » avec le choix de la version n'apparaît qu'une fois ce fichier sur la branche principale.
 
 ## Essayer l'interface dans un navigateur
 
