@@ -53,10 +53,12 @@ private fun Prochain(options: Options, teintes: Teintes, eleve: Eleve?) {
         cours.debut.toLocalDate() == maintenant.toLocalDate() -> "À ${cours.debut.format(HM)}"
         else -> "${majuscule(cours.debut.toLocalDate().nom())} à ${cours.debut.format(HM)}"
     }
-    Text(moment, maxLines = 1, style = style(teintes.accent, 12, gras = true))
-    Text(cours.titre, maxLines = if (taille.height >= 110.dp) 2 else 1, style = style(teintes.texte, if (taille.width >= 160.dp) 18 else 15, gras = true))
     val lieu = lieu(cours, options)
-    if (lieu.isNotEmpty() && taille.height >= 70.dp) Text(lieu, maxLines = 1, style = style(teintes.second, 13))
+    // Sur une rangée basse, la salle n'a pas sa ligne : elle suit l'heure.
+    val basse = taille.height < 70.dp
+    Text(if (basse && lieu.isNotEmpty()) "$moment · $lieu" else moment, maxLines = 1, style = style(teintes.accent, 12, gras = true))
+    Text(cours.titre, maxLines = if (taille.height >= 110.dp) 2 else 1, style = style(teintes.texte, if (taille.width >= 160.dp) 18 else 15, gras = true))
+    if (lieu.isNotEmpty() && !basse) Text(lieu, maxLines = 1, style = style(teintes.second, 13))
 
     // En grand, les cours qui suivent le même jour.
     val place = ((taille.height.value - 115) / 40).toInt()

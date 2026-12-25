@@ -36,7 +36,6 @@ class ApercuActivity : Activity() {
             setPadding(dp(8), dp(40), dp(8), dp(40))
         }
         var premier = 0
-        val poses = mutableListOf<Int>()
         var rangee: LinearLayout? = null
         var largeurRangee = 0
         for ((recepteur, largeur, hauteur) in listOf(
@@ -51,7 +50,6 @@ class ApercuActivity : Activity() {
                 break
             }
             if (premier == 0) premier = numero
-            poses += numero
             val vue = hote.createView(this, numero, gestion.getAppWidgetInfo(numero))
             vue.setPadding(0, 0, 0, 0)
             if (Build.VERSION.SDK_INT >= 31) vue.updateAppWidgetSize(Bundle(), listOf(SizeF(largeur.toFloat(), hauteur.toFloat())))
@@ -64,8 +62,6 @@ class ApercuActivity : Activity() {
         }
         setContentView(ScrollView(this).apply { addView(colonne) })
         Travail.execute { Widgets.actualiser(applicationContext) }
-        // Glance peut avoir dessiné avant de connaître la taille : on la lui redonne, comme après un redimensionnement.
-        colonne.postDelayed({ poses.forEach { gestion.updateAppWidgetOptions(it, gestion.getAppWidgetOptions(it)) } }, 4000)
         if (intent.getBooleanExtra("config", false) && premier != 0) {
             startActivity(Intent(this, ConfigurationActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, premier))
         }
