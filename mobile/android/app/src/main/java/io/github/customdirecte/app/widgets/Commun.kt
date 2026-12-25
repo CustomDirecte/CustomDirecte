@@ -79,7 +79,7 @@ data class Options(
     }
 }
 
-class Teintes(o: Options) {
+class Teintes(private val o: Options) {
     private val accentChoisi = Color(ACCENTS[o.couleur] ?: ACCENTS.getValue("bordeaux"))
     private val alpha = o.opacite / 100f
     private fun selon(clair: Color, sombre: Color) = when (o.apparence) {
