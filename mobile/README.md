@@ -25,6 +25,16 @@ Sur GitHub, onglet **Actions**, « Applications mobiles » : chaque envoi sur la
 Chaque compilation signe l'APK avec une clé de débogage neuve : pour installer une version plus récente, désinstalle
 d'abord l'ancienne.
 
+## Ce qui n'a pas été vérifié
+
+- Aucun essai sur un vrai téléphone : Android sur émulateur (Android 16), iOS sur simulateur.
+- Les pages après connexion n'ont été essayées que dans un navigateur de bureau à la taille d'un téléphone, avec des
+  données fictives ; sur l'émulateur et le simulateur, seulement la page de connexion.
+- La mise en avant « Live Update » dans la barre d'état d'Android : la notification y est admissible, mais l'émulateur
+  ne l'accorde pas.
+- La Live Activity sur l'écran verrouillé d'un iPhone (la Dynamic Island est vue sur simulateur).
+- L'actualisation en arrière-plan, et l'installation de l'IPA avec AltStore ou SideStore.
+
 ## Compiler soi-même
 
 Android (JDK 17 et SDK Android) :
