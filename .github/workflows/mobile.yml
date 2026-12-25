@@ -59,17 +59,14 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           outils="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image="system-images;android-36.1;google_apis;x86_64"
+          image="system-images;android-36;google_apis;x86_64"
           # Sans réponse automatique : seules les licences déjà présentes sur la machine servent.
           "$outils/sdkmanager" "$image" emulator platform-tools < /dev/null
           # Sans cela, le profil est créé à un endroit où l'émulateur ne le cherche pas.
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$outils/avdmanager" create avd -n essai -k "$image" -d pixel_7
-          # La place par défaut ne suffit pas à cette image pour installer une application.
-          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/essai.avd/config.ini"
-          echo "disk.dataPartition.size=6G" >> "$ANDROID_AVD_HOME/essai.avd/config.ini"
-          "$ANDROID_HOME/emulator/emulator" -avd essai -memory 4096 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
           if ! timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 5; done'; then
             tail -60 emulateur.log
             exit 1

@@ -1,5 +1,6 @@
 package io.github.customdirecte.app
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -99,5 +100,13 @@ private object Demo {
                 "demandée=${suivi?.extras?.getBoolean("android.requestPromotedOngoing")} " +
                 "style=${suivi?.extras?.getString("android.template")} android=${Build.VERSION.SDK_INT_FULL}",
         )
+        if (suivi == null) return
+        // Pour comprendre un refus : ce que le système répond à des variantes de la même notification.
+        fun essai(nom: String, changer: (Notification.Builder) -> Unit) {
+            val variante = Notification.Builder.recoverBuilder(c, suivi).also(changer).build()
+            Log.i("cd-essai", "live update, $nom : admissible=${variante.hasPromotableCharacteristics()}")
+        }
+        essai("sans style") { it.style = null }
+        essai("colorée") { it.setColorized(true) }
     }
 }
