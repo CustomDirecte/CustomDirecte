@@ -1,0 +1,90 @@
+# Projet Xcode fabriqué par XcodeGen (`xcodegen` dans ce dossier). Le numéro suit celui de l'extension.
+name: CustomDirecte
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "4.1.0"
+    CURRENT_PROJECT_VERSION: "40100"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  CustomDirecte:
+    type: application
+    platform: iOS
+    sources:
+      - path: CustomDirecte
+        excludes: [customdirecte.js]
+      - path: CustomDirecte/customdirecte.js
+        buildPhase: resources
+      - Commun
+    info:
+      path: CustomDirecte/Info.plist
+      properties:
+        CFBundleDisplayName: CustomDirecte
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [io.github.customdirecte.app.actualisation]
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.customdirecte.app
+            CFBundleURLSchemes: [customdirecte]
+    entitlements:
+      path: CustomDirecte/CustomDirecte.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: Widgets
+  Widgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Commun
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: CustomDirecte
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.widgets
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: CustomDirecte
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.tests
+schemes:
+  CustomDirecte:
+    build:
+      targets:
+        CustomDirecte: all
+        Tests: [test]
+    test:
+      targets: [Tests]

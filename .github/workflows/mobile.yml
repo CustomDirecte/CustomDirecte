@@ -34,7 +34,7 @@ jobs:
           mkdir -p sortie
           cp mobile/android/app/build/outputs/apk/release/app-release.apk sortie/CustomDirecte.apk
           cp mobile/android/app/build/outputs/apk/debug/app-debug.apk sortie/CustomDirecte-essai.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: android
           path: sortie/
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: android
           path: sortie
@@ -62,16 +62,61 @@ jobs:
           image="system-images;android-36;google_apis;x86_64"
           # Sans réponse automatique : seules les licences déjà présentes sur la machine servent.
           "$outils/sdkmanager" "$image" emulator platform-tools < /dev/null
+          # Sans cela, le profil est créé à un endroit où l'émulateur ne le cherche pas.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$outils/avdmanager" create avd -n essai -k "$image" -d pixel_7
           "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          if ! timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 5; done'; then
+            tail -60 emulateur.log
+            exit 1
+          fi
       - name: Essai
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mobile/outils/essai-android.sh sortie/CustomDirecte-essai.apk sortie/CustomDirecte.apk captures
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: captures-android
+          path: captures/
+
+  ios:
+    name: IPA et essai sur simulateur
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Projet Xcode
+        run: |
+          node mobile/outils/construire-web.cjs --vers mobile/ios/CustomDirecte/customdirecte.js
+          brew install xcodegen
+          cd mobile/ios && xcodegen
+      - name: IPA (signature locale seulement, à installer avec AltStore ou SideStore)
+        working-directory: mobile/ios
+        run: |
+          xcodebuild -project CustomDirecte.xcodeproj -scheme CustomDirecte -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/appareil CODE_SIGNING_ALLOWED=NO build -quiet
+          application="build/appareil/Build/Products/Release-iphoneos/CustomDirecte.app"
+          # La signature « - » ne permet pas d'installer : elle inscrit les autorisations (groupe des widgets)
+          # pour que l'outil qui signe à l'installation les retrouve.
+          codesign --force --sign - --entitlements Widgets/Widgets.entitlements "$application/PlugIns/Widgets.appex"
+          codesign --force --sign - --entitlements CustomDirecte/CustomDirecte.entitlements "$application"
+          mkdir -p sortie/Payload
+          cp -R "$application" sortie/Payload/
+          (cd sortie && zip -qry CustomDirecte.ipa Payload)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ios
+          path: mobile/ios/sortie/CustomDirecte.ipa
+      - name: Tests et captures sur simulateur
+        working-directory: mobile/ios
+        run: ../outils/essai-ios.sh "$GITHUB_WORKSPACE/captures"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: captures-ios
           path: captures/

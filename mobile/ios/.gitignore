@@ -1,0 +1,8 @@
+# Fabriqués : le projet par XcodeGen, le code injecté par mobile/outils/construire-web.cjs.
+*.xcodeproj/
+CustomDirecte/Info.plist
+CustomDirecte/*.entitlements
+CustomDirecte/customdirecte.js
+Widgets/Info.plist
+Widgets/*.entitlements
+build/
