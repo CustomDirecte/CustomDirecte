@@ -19,8 +19,20 @@ adb shell settings put system screen_off_timeout 1800000
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
+# « Démarré » ne veut pas dire prêt : sur une image récente, la première installation peut couper.
+installer() {
+  local essai
+  for essai in 1 2 3 4 5; do
+    adb wait-for-device
+    adb install -r "$1" && return 0
+    sleep 30
+  done
+  return 1
+}
+sleep 30
+
 # La version à installer : elle démarre et charge le site avec le code injecté.
-adb install -r "$publication"
+installer "$publication"
 adb shell pm grant $paquet android.permission.POST_NOTIFICATIONS
 adb shell am start -W -n $paquet/.MainActivity
 sleep 40
@@ -29,7 +41,7 @@ vivant
 adb uninstall $paquet
 
 # La version de débogage : la même, avec les données fictives.
-adb install -r "$debogage"
+installer "$debogage"
 adb shell pm grant $paquet android.permission.POST_NOTIFICATIONS
 adb shell appwidget grantbind --package $paquet --user 0
 adb shell am start -W -n $paquet/.MainActivity

@@ -69,7 +69,7 @@ jobs:
           # La place par défaut ne suffit pas à cette image pour installer une application.
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/essai.avd/config.ini"
           echo "disk.dataPartition.size=6G" >> "$ANDROID_AVD_HOME/essai.avd/config.ini"
-          "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd essai -memory 4096 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
           if ! timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 5; done'; then
             tail -60 emulateur.log
             exit 1
