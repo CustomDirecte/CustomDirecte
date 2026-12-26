@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La page lit `prefers-color-scheme` dans le thème de l'activité : il doit être sombre avec le téléphone. -->
+<resources>
+    <style name="Theme.CustomDirecte" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond_application</item>
+    </style>
+</resources>

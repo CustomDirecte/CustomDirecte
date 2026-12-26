@@ -1,0 +1,6 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# Fabriqué par mobile/outils/construire-web.cjs.
+app/src/main/assets/customdirecte.js

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.47" android:scaleY="0.47" android:translateX="23.45" android:translateY="23.92">
+        <group>
+            <clip-path android:pathData="M-60,-60 H190 V190 H-60 Z M13.5,53 a6.5,6.5 0 0 0 -6.5,6.5 v54.0 a6.5,6.5 0 0 0 6.5,6.5 h54.0 a6.5,6.5 0 0 0 6.5,-6.5 v-54.0 a6.5,6.5 0 0 0 -6.5,-6.5 z" />
+        <group android:pivotX="44.75" android:pivotY="86.5" android:rotation="0">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.4" android:pathData="M33.5,11.0 h22.5 a5.5,5.5 0 0 1 5.5,5.5 v81.25 a5.5,5.5 0 0 1 -5.5,5.5 h-22.5 a5.5,5.5 0 0 1 -5.5,-5.5 v-81.25 a5.5,5.5 0 0 1 5.5,-5.5 z" />
+        </group>
+        <group android:pivotX="44.75" android:pivotY="86.5" android:rotation="30">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.55" android:pathData="M33.5,11.0 h22.5 a5.5,5.5 0 0 1 5.5,5.5 v81.25 a5.5,5.5 0 0 1 -5.5,5.5 h-22.5 a5.5,5.5 0 0 1 -5.5,-5.5 v-81.25 a5.5,5.5 0 0 1 5.5,-5.5 z" />
+        </group>
+        <group android:pivotX="44.75" android:pivotY="86.5" android:rotation="60">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:pathData="M33.5,11.0 h22.5 a5.5,5.5 0 0 1 5.5,5.5 v81.25 a5.5,5.5 0 0 1 -5.5,5.5 h-22.5 a5.5,5.5 0 0 1 -5.5,-5.5 v-81.25 a5.5,5.5 0 0 1 5.5,-5.5 z" />
+        </group>
+        <group android:pivotX="44.75" android:pivotY="86.5" android:rotation="90">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.85" android:pathData="M33.5,11.0 h22.5 a5.5,5.5 0 0 1 5.5,5.5 v81.25 a5.5,5.5 0 0 1 -5.5,5.5 h-22.5 a5.5,5.5 0 0 1 -5.5,-5.5 v-81.25 a5.5,5.5 0 0 1 5.5,-5.5 z" />
+        </group>
+        </group>
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M14.5,56 h52.0 a4.5,4.5 0 0 1 4.5,4.5 v52.0 a4.5,4.5 0 0 1 -4.5,4.5 h-52.0 a4.5,4.5 0 0 1 -4.5,-4.5 v-52.0 a4.5,4.5 0 0 1 4.5,-4.5 z M51.8,71.9 C49,70.6 45.7,70 42,70 C32.6,70 26,77 26,87 C26,97 32.6,104 42,104 C45.7,104 49,103.4 51.8,102.1 L50,97.2 C47.8,98.4 45.4,99 42.6,99 C36.3,99 32,94.1 32,87 C32,79.9 36.3,75 42.6,75 C45.4,75 47.8,75.6 50,76.8 Z" />
+    </group>
+</vector>
