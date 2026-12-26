@@ -21,13 +21,13 @@
     id: "lecture",
     groupe: "notes",
     nom: "Tableau en couleurs",
-    description: "Repère d'un coup d'œil tes bonnes matières, tes séries et ce qui fait bouger ta moyenne.",
+    mots: "couleurs séries pastille",
     reglages: [
       { nom: "moyennes", type: "choix", libelle: "Moyennes", attribut: true, defaut: "pastille", choix: { pastille: "Pastille", texte: "Texte coloré", aucune: "Sans couleur" } },
       { nom: "notes", type: "choix", libelle: "Notes", attribut: true, defaut: "aucune", choix: { aucune: "Sans couleur", texte: "Texte coloré", pastille: "Pastille", trait: "Trait dessous" } },
       { nom: "series", type: "oui", libelle: "Regrouper les séries de bonnes notes", defaut: true, aide: "Orange : série en cours. Gris : série terminée. Une note continue la série si elle vaut au moins ta moyenne dans la matière." },
       { nom: "meilleure", type: "oui", libelle: "Encadrer ta meilleure matière", defaut: true },
-      { nom: "effet", type: "oui", libelle: "Points gagnés ou perdus", defaut: true, aide: "À côté de chaque moyenne : son effet sur la moyenne générale." },
+      { nom: "effet", type: "oui", libelle: "Effet sur la moyenne générale", defaut: true },
       { nom: "base", type: "choix", libelle: "Colorer selon", defaut: "seuils", choix: { seuils: "Des seuils fixes", classe: "La classe", matiere: "Ta moyenne" }, si: colore },
       { nom: "seuilBas", type: "nombre", libelle: "Fragile en dessous de", defaut: 10, min: 0, max: 20, pas: 0.5, unite: "/20", si: parSeuils },
       { nom: "seuilHaut", type: "nombre", libelle: "Solide à partir de", defaut: 14, min: 0, max: 20, pas: 0.5, unite: "/20", si: parSeuils },
@@ -36,7 +36,7 @@
       { nom: "moyen", type: "couleur", libelle: "Moyen", defaut: "#1d4ed8", si: perso },
       { nom: "haut", type: "couleur", libelle: "Solide", defaut: "#15803d", si: perso },
       { nom: "infobulles", type: "oui", libelle: "Explications au survol", defaut: true },
-      { nom: "noms", type: "oui", libelle: "Noms de matières faciles à lire", defaut: true, aide: "« Histoire-géographie » au lieu de « HISTOIRE-GEOGRAPHIE »." },
+      { nom: "noms", type: "oui", libelle: "Noms de matières faciles à lire", defaut: true },
     ],
     demarrer: () => peindrePalette(),
     changer() {
@@ -180,7 +180,6 @@
     derniere = { donnees, lignes };
     const resume = CD.actif("resume") && CD.creerResume(donnees, analyse);
     if (resume) table.closest(".encart-notes").prepend(resume);
-    CD.actualiserBac?.();
 
     const notes = matieres.flatMap((m) => m.notes);
     CD.publier({

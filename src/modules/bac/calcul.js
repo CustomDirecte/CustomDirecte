@@ -76,33 +76,73 @@
     return notes.length ? notes.reduce((s, n) => s + n, 0) / notes.length : null;
   }
 
+  /**
+   * Vrai si cette case ne bougera plus : un trimestre terminé, ou la première quand on est en terminale.
+   * Les épreuves finales, elles, restent toujours à jouer.
+   * @param {{ annee: string, finies: number, sur: number }|null} moment - Périodes terminées cette année. null : on ne sait pas, tout peut bouger.
+   */
+  function estJouee({ moment, periodes }, groupe, i) {
+    if (!moment || groupe.finales) return false;
+    if (groupe.annee !== moment.annee) return groupe.annee === "premiere";
+    return groupe.continu && i < Math.floor(moment.finies / moment.sur * (periodes || 1));
+  }
+
   function calculer(etat) {
-    const lignes = groupes(etat).flatMap((g) => g.lignes.map((l) => ({ ...l, note: noteDe(etat, g, l.id) })));
-    for (const o of etat.options) lignes.push({ id: o.id, coef: OPTIONS[o.type].coef, note: noteValide(etat.notes[o.id]) });
-    const remplies = lignes.filter((l) => l.note !== null);
-    const total = lignes.reduce((s, l) => s + l.coef, 0);
-    const faits = remplies.reduce((s, l) => s + l.coef, 0);
-    const points = remplies.reduce((s, l) => s + l.note * l.coef, 0);
-    const moyenne = faits ? points / faits : null;
+    // Une portion par case : avec un trimestre sur trois, les deux autres comptent encore.
+    const portions = groupes(etat).flatMap((g) => g.lignes.flatMap((l) => {
+      const toutes = cases(etat, g, l.id);
+      return toutes.map((c, i) => ({ poids: l.coef / toutes.length, note: noteValide(etat.notes[c]), jouee: estJouee(etat, g, i), ligne: l.id, coef: l.coef }));
+    }));
+    for (const o of etat.options) {
+      const { coef } = OPTIONS[o.type];
+      portions.push({ poids: coef, note: noteValide(etat.notes[o.id]), jouee: false, ligne: o.id, coef });
+    }
+    const somme = (liste, valeur) => Number(liste.reduce((s, x) => s + valeur(x), 0).toFixed(9));
+    const poids = (liste) => somme(liste, (p) => p.poids);
+    const points = (liste) => somme(liste, (p) => p.poids * p.note);
+    const remplies = portions.filter((p) => p.note !== null);
+    const total = poids(portions);
+
+    // Moyenne actuelle : chaque matière notée compte avec tout son coefficient, même s'il lui manque un trimestre.
+    const lignes = [...Map.groupBy(remplies, (p) => p.ligne).values()].map((l) => ({ coef: l[0].coef, note: points(l) / poids(l) }));
+    const moyenne = lignes.length ? somme(lignes, (l) => l.note * l.coef) / somme(lignes, (l) => l.coef) : null;
     // Jamais arrondi au-dessus : 9,996 ne fait pas 10.
     const tronquer = (n) => Math.floor(Number((n * 100).toFixed(6))) / 100;
     const affichee = moyenne === null ? null : tronquer(moyenne);
-    const reste = total - faits;
+
+    // Ce qui est joué ne bouge plus. Une note passée qu'on n'a pas compte comme la moyenne actuelle.
+    const jouees = moyenne === null ? [] : portions.filter((p) => p.jouee);
+    const acquis = points(jouees.map((p) => ({ ...p, note: p.note ?? moyenne })));
+    const enJeu = Number((total - poids(jouees)).toFixed(9));
+    const mobiles = remplies.filter((p) => !p.jouee);
     return {
       moyenne: affichee,
       palier: affichee === null ? null : palierDe(affichee),
       total,
-      faits,
-      // Moyenne à tenir sur ce qui reste pour atteindre chaque palier.
+      faits: poids(remplies),
+      enJeu,
+      // Niveau actuel dans ce qui peut encore bouger, trimestre en cours compris.
+      niveau: mobiles.length ? Number((points(mobiles) / poids(mobiles)).toFixed(6)) : moyenne,
+      // Résultat avec 20 à tout ce qui est encore en jeu.
+      maximum: tronquer((acquis + 20 * enJeu) / total),
+      // Moyenne à viser sur ce qui est encore en jeu, pour chaque palier.
       objectifs: PALIERS.filter((p) => p.min >= 10).map((p) => {
-        const besoin = reste ? Math.ceil(Number(((p.min * total - points) / reste * 100).toFixed(6))) / 100 : null;
-        const atteint = p.min * total <= points + 1e-9;
-        return { ...p, besoin, etat: atteint ? "atteint" : reste && besoin <= 20 ? "possible" : "impossible" };
+        const besoin = Math.max(0, Math.ceil(Number(((p.min * total - acquis) / enJeu * 100).toFixed(6))) / 100);
+        return { ...p, besoin, etat: besoin <= 0 ? "atteint" : besoin <= 20 ? "possible" : "impossible" };
       }),
     };
   }
 
+  /** Objectif suivi : celui que l'élève a choisi, sinon le palier juste au-dessus de sa moyenne, ou le plus haut encore à sa portée. */
+  function objectifVise({ moyenne, objectifs }, vise) {
+    const auDessus = (note) => objectifs.find((o) => o.min > note && o.etat === "possible");
+    return objectifs.find((o) => o.min === vise)
+      ?? auDessus(moyenne ?? 10)
+      ?? objectifs.findLast((o) => o.etat !== "impossible")
+      ?? objectifs[0];
+  }
+
   const palierDe = (note) => PALIERS.findLast((p) => note >= p.min);
 
-  CD.bac = { palierDe, SERIES, OPTIONS, PALIERS, DEPART, groupes, cases, noteDe, noteValide, calculer };
+  CD.bac = { palierDe, SERIES, OPTIONS, PALIERS, DEPART, groupes, cases, noteDe, noteValide, estJouee, calculer, objectifVise };
 })();

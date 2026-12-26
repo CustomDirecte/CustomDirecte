@@ -89,6 +89,12 @@ test("aucun dégradé répété : Firefox en perd les traits fins", () => {
   }
 });
 
+test("le mode sombre ne dépend pas du repère de Dark Reader, perdu au chargement", () => {
+  for (const f of ["noyau", "modules", "reglages", "popup"].flatMap(lister).filter((f) => /\.(css|js)$/.test(f))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(SRC, f), "utf8"), /darkreader-?scheme/i, f);
+  }
+});
+
 test("le numéro de version suit celui du store", () => {
   // Le Chrome Web Store a déjà reçu 30.0.3, et Firefox 20.0.6 : la version interne doit toujours être plus grande.
   assert.ok(Number(manifeste.version.split(".")[0]) > 30);

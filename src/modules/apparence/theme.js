@@ -181,6 +181,8 @@
 
   function appliquerMode({ mode, fondSombre = "#181a1b", texteSombre = "#e8e6e3", contraste: ecart = 100, luminosite = 100 }) {
     const actif = mode === "sombre" || (mode === "systeme" && systemeSombre.matches);
+    // Repère de nos styles. Celui de Dark Reader disparaît pendant le chargement de la page.
+    document.documentElement.toggleAttribute("data-cd-sombre", actif && Boolean(window.DarkReader));
     const reglages = actif ? JSON.stringify([fondSombre, texteSombre, ecart, luminosite]) : "";
     if (reglages === sombreActuel) return;
     sombreActuel = reglages;
@@ -280,7 +282,7 @@
     id: "apparence",
     groupe: "apparence",
     nom: "Thème personnalisé",
-    description: "Tes couleurs, tes formes et ton texte. Coupé : EcoleDirecte garde son apparence, tes choix sont conservés.",
+    mots: "couleurs formes texte",
     demarrer: () => appliquer(lire()),
     changer: () => appliquer(theme),
   });

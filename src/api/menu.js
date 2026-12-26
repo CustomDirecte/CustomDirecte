@@ -53,7 +53,7 @@
 
   /** Toutes les entrées du menu, même cachées, et ses lignes de séparation, dans l'ordre affiché. */
   CD.entreesMenu = () => {
-    const infos = new Map([...entreesSite, ...lireBoutons().map((b) => [`cd-${b.id}`, { titre: b.titre, groupe: "cd" }])]);
+    const infos = new Map([...entreesSite, ...lireBoutons().map((b) => [`cd-${b.id}`, { titre: b.titre, groupe: "cd", route: b.page }])]);
     let codes = CD.rangerCodes([...infos.keys()], tri.ordre);
     if (!tri.ordre.length) {
       // Ordre d'origine : le site trace une ligne entre deux groupes.
@@ -63,7 +63,10 @@
         return avant !== undefined && groupe !== undefined && avant !== groupe ? [`trait-${++n}`, code] : [code];
       });
     }
-    return codes.map((code) => ({ code, titre: infos.get(code)?.titre, trait: CD.estTrait(code), fixe: code === FIXE }));
+    return codes.map((code) => ({
+      code, titre: infos.get(code)?.titre, trait: CD.estTrait(code), fixe: code === FIXE,
+      route: infos.get(code)?.route, badge: infos.get(code)?.badge ?? 0, // adresse et compteur, pour aller à la page
+    }));
   };
 
   const originaux = new WeakMap(); // bloc → ses entrées d'origine
@@ -76,7 +79,7 @@
     if (!menu.isDefault || !Array.isArray(bloc?.items)) return;
     if (!originaux.has(bloc)) originaux.set(bloc, bloc.items.filter((e) => !estANous(e)));
     const site = originaux.get(bloc);
-    for (const e of site) entreesSite.set(e.code, { titre: e.titre, groupe: e.groupeMenu });
+    for (const e of site) entreesSite.set(e.code, { titre: e.titre, groupe: e.groupeMenu, route: e.action?.route, badge: e.badge });
     const entrees = new Map([...site, ...lireBoutons().map(versEntree)].map((e) => [e.code, e]));
     const codes = CD.rangerCodes([...entrees.keys()], tri.ordre).filter((code) => code === FIXE || !tri.caches.includes(code));
     apresTrait.set(menu, new Set(codes.filter((code, i) => i > 1 && CD.estTrait(codes[i - 1]) && codes.slice(0, i).some((c) => !CD.estTrait(c)))));

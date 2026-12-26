@@ -2,7 +2,7 @@
    Bleu et orange : validés pour les daltoniens, en clair et en sombre. Le signe et le côté disent la même chose. */
 
 :root { --cd-g-plus: #257de0; --cd-g-moins: #f47230; --cd-g-neutre: #8b93a1; --cd-g-grille: #e3e6eb; }
-html[data-darkreader-scheme="dark"] { --cd-g-plus: #338ced; --cd-g-moins: #e76624; --cd-g-neutre: #9aa3b2; --cd-g-grille: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 14%); }
+html[data-cd-sombre] { --cd-g-plus: #338ced; --cd-g-moins: #e76624; --cd-g-neutre: #9aa3b2; --cd-g-grille: color-mix(in oklab, var(--cd-fond-sombre, #181a1b), white 14%); }
 
 /* ── Résumé ── */
 

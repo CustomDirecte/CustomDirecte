@@ -3,22 +3,54 @@
 .cd-bac { --p: var(--cd-encre-2); }
 .cd-bac p { margin: 0; }
 
+/* Une couleur par mention, la même partout : résultat, échelle, notes. `--m` remplit, `--m-encre` écrit, `--m-fond` teinte. */
+.cd-bac [data-palier] { --m: var(--cd-accent); --m-encre: color-mix(in oklab, var(--m) 72%, black); --m-fond: color-mix(in oklab, var(--m) 13%, var(--cd-surface)); }
+.cd-bac [data-palier="ajourne"] { --m: #e5484d; }
+.cd-bac [data-palier="rattrapage"] { --m: #f2762e; --m-encre: #a8410a; }
+.cd-bac [data-palier="admis"] { --m: #64748b; }
+.cd-bac [data-palier="ab"] { --m: #12a594; --m-encre: #0b6b60; }
+.cd-bac [data-palier="bien"] { --m: #2f7de9; }
+.cd-bac [data-palier="tb"] { --m: #8e4ec6; }
+.cd-bac [data-palier="felicitations"] { --m: #f0b100; --m-encre: #7d5700; --m-fond: color-mix(in oklab, var(--m) 20%, var(--cd-surface)); }
+html[data-cd-sombre] .cd-bac [data-palier] { --m-encre: color-mix(in oklab, var(--m) 55%, white); --m-fond: color-mix(in oklab, var(--m) 24%, var(--cd-surface)); }
+
+html[data-cd-sombre] .cd-bac-resultat { --cd-encre-2: color-mix(in oklab, var(--cd-encre) 84%, var(--m-fond)); }
+
 /* Le résultat reste visible pendant qu'on remplit les cases. */
-.cd-bac-resultat { position: sticky; z-index: 2; top: 0; margin-inline: -20px; padding: 14px 20px 12px; border-bottom: 1px solid var(--cd-trait); background: var(--cd-surface); }
+.cd-bac-resultat { position: sticky; z-index: 2; top: 0; margin-inline: -20px; padding: 14px 20px; border-bottom: 1px solid color-mix(in oklab, var(--m) 30%, var(--cd-surface)); background: var(--m-fond); transition: background-color .25s, border-color .25s; }
 
 .cd-bac-score { display: flex; gap: 2px; align-items: baseline; }
-.cd-bac-score strong { font-size: 46px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cd-bac-score strong { color: var(--m-encre); font-size: 46px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .cd-bac-score span { color: var(--cd-encre-2); font-size: 18px; }
-.cd-bac-score b { margin-left: 14px; font-size: 18px; }
+.cd-bac-score b { align-self: center; margin-left: 12px; padding: 4px 11px; border-radius: 99px; background: var(--m-encre); color: var(--cd-surface); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.cd-bac-score b[hidden] { display: none; }
 
-.cd-jauge { position: relative; height: 34px; margin: 8px 0 6px; }
-.cd-jauge-piste { position: relative; display: flex; gap: 2px; height: 12px; }
-.cd-jauge-piste span { background: var(--cd-surface-3); }
-.cd-jauge-piste span[data-actif="true"] { background: var(--cd-accent); }
-.cd-jauge-piste span:first-child { border-radius: 6px 0 0 6px; }
-.cd-jauge-piste span:nth-last-child(1 of span) { border-radius: 0 6px 6px 0; }
-.cd-jauge-piste i { position: absolute; top: -4px; width: 4px; height: 20px; border-radius: 4px; background: var(--cd-encre); box-shadow: 0 0 0 2px var(--cd-surface); translate: -50% 0; }
-.cd-jauge > small { position: absolute; top: 17px; color: var(--cd-encre-2); font-size: 12px; translate: -50% 0; }
+.cd-bac .cd-bac-consigne { margin: 10px 0 8px; font-size: 14px; font-weight: 600; }
+
+/* L'échelle : une amorce avant 10, puis cinq colonnes de deux points. Le haut des colonnes forme une seule barre. */
+.cd-bac-viseur { --amorce: 22px; position: relative; display: grid; grid-template-columns: var(--amorce) repeat(5, minmax(0, 1fr)); }
+.cd-bac-viseur > span { height: 10px; margin-right: 2px; border-radius: 5px 0 0 5px; background: linear-gradient(to right, var(--cd-encre-2) calc(var(--cd-amorce) * 100%), var(--cd-trait) 0); }
+.cd-bac-viseur button { position: relative; isolation: isolate; display: grid; gap: 1px; padding: 20px 2px 7px 0; border: 0; background: transparent; color: var(--m-encre); line-height: 1.25; text-align: center; white-space: nowrap; cursor: pointer; }
+.cd-bac-viseur button::before { content: ""; position: absolute; inset: 0 2px auto 0; height: 10px; background: linear-gradient(to right, var(--m) var(--cd-plein, 0%), color-mix(in oklab, var(--m) 30%, var(--cd-surface)) 0); }
+.cd-bac-viseur button:last-of-type::before { right: 0; border-radius: 0 5px 5px 0; }
+.cd-bac-viseur b { font-size: 14px; font-weight: 600; }
+.cd-bac-viseur small { color: var(--cd-encre); font-size: 14px; font-variant-numeric: tabular-nums; }
+.cd-bac-viseur button::after { content: ""; position: absolute; z-index: -1; inset: 14px 2px 0 0; border-radius: 9px; }
+.cd-bac-viseur button:hover::after { background: color-mix(in oklab, var(--m) 18%, transparent); }
+.cd-bac-viseur button[data-etat="impossible"]:not([aria-pressed="true"]) :is(b, small) { color: var(--cd-encre-2); }
+.cd-bac-viseur button[data-etat="atteint"] small { color: var(--m-encre); }
+.cd-bac-viseur button[aria-pressed="true"]::after { background: var(--m-encre); }
+.cd-bac-viseur button[aria-pressed="true"] :is(b, small) { color: var(--cd-surface); font-weight: 700; }
+.cd-bac-viseur button:focus-visible { z-index: 1; outline: 2px solid var(--cd-encre); outline-offset: 2px; }
+.cd-bac-viseur > i { position: absolute; top: -4px; left: calc(var(--cd-amorce) * var(--amorce) + var(--cd-avance) * (100% - var(--amorce))); width: 6px; height: 18px; border-radius: 6px; background: var(--cd-encre); box-shadow: 0 0 0 2px var(--cd-surface); translate: -50% 0; transition: left .25s ease-out; pointer-events: none; }
+.cd-bac-viseur > i[hidden] { display: none; }
+
+.cd-bac-bilan { margin-top: 10px; }
+.cd-bac-bilan b { color: var(--m-encre); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-bac-resultat, .cd-bac-viseur > i { transition: none; }
+}
 
 /* Parcours : libellé à gauche, choix à droite. */
 .cd-bac-parcours { display: grid; gap: 12px; padding: 16px 0 20px; }
@@ -57,12 +89,20 @@
 .cd-bac-option .form-select { flex: 1; min-width: 0; }
 .cd-bac-option .cd-case { flex: none; }
 .form-control.cd-case { width: 60px; padding: 4px 8px; text-align: center; font-variant-numeric: tabular-nums; background-image: none; }
+.cd-bac .form-control.cd-case[data-palier]:not([data-palier=""]) { border-color: color-mix(in oklab, var(--m) 45%, var(--cd-surface)); background-color: var(--m-fond); color: var(--m-encre); font-weight: 600; }
+.cd-bac legend span b { color: var(--m-encre); }
 html.cd-glisse .cd-case { outline: 2px dashed var(--cd-accent); outline-offset: 1px; }
 .form-control.cd-case.cd-cible { background: var(--cd-surface-3); outline-style: solid; }
 
 @media (max-width: 480px) {
   .cd-bac-reglage { grid-template-columns: minmax(0, 1fr); }
   .cd-bac-reglage small { grid-column: 1; }
+  .cd-bac-score { flex-wrap: wrap; }
+  .cd-bac-score strong { font-size: 38px; }
+  .cd-bac-score { row-gap: 6px; }
+  .cd-bac-viseur { --amorce: 12px; }
+  .cd-bac-score b { margin-left: 0; }
+  .cd-bac-viseur b { font-size: 12px; }
   .cd-bac .cd-segments button { padding-inline: 6px; }
   .cd-bac-ligne { grid-template-columns: minmax(0, 1fr) repeat(var(--cd-colonnes, 1), 50px); gap: 4px; }
   .form-control.cd-case { width: 50px; padding-inline: 4px; }

@@ -16,10 +16,10 @@
   const lire = () => ({ depuis: Date.now(), visites: 0, derniere: 0, bienvenue: false, merci: false, ...CD.lireMemoire(CLE, {}) });
   const enregistrer = (changements) => CD.ecrireMemoire(CLE, { ...lire(), ...changements });
 
-  /** Grand choix cliquable : icône, titre, phrase. */
-  function creerChoix(icone, titre, texte, action) {
+  /** Grand choix cliquable. */
+  function creerChoix(icone, titre, action) {
     const bouton = creer("button", { type: "button", className: "cd-choix" }, CD.icone(icone, 22),
-      creer("span", {}, creer("b", { textContent: titre }), creer("small", { textContent: texte })), CD.icone("chevron-right", 18));
+      creer("span", {}, creer("b", { textContent: titre })), CD.icone("chevron-right", 18));
     bouton.addEventListener("click", action);
     return bouton;
   }
@@ -34,11 +34,10 @@
         const aller = (page) => () => { suite = () => CD.ouvrirReglages(page); fermer(); };
         corps.append(
           creer("p", { textContent: "EcoleDirecte s'adapte maintenant à toi. Par quoi veux-tu commencer ?" }),
-          creerChoix("palette", "Apparence", "Un thème prêt, clair ou sombre, ou le tien.", aller("apparence")),
-          creerChoix("chart-column", "Notes", "Moyennes, simulations, analyse et calculateur du bac.", aller("notes")),
-          creerChoix("calendar-days", "Cours et devoirs", "Un emploi du temps plus clair, avec tes devoirs.", aller("cours")),
-          creerChoix("house", "Confort", "Plus de place à l'écran et un menu rangé à ta façon.", aller("confort")),
-          creer("p", { className: "cd-aide", textContent: "Tu retrouves ces réglages quand tu veux : clique sur « CustomDirecte » dans le menu de gauche." }),
+          creerChoix("palette", "Apparence", aller("apparence")),
+          creerChoix("chart-column", "Notes", aller("notes")),
+          creerChoix("calendar-days", "Cours et devoirs", aller("cours")),
+          creerChoix("house", "Confort", aller("confort")),
           creer("p", { className: "cd-avis" }, CD.icone("info", 18), creer("span", { textContent: "CustomDirecte change seulement l'affichage d'EcoleDirecte. Les notes et moyennes officielles restent celles de ton établissement. Tu es responsable de l'utilisation que tu fais de l'extension." })));
         pied.append(creerAction("Plus tard", fermer), creerAction("Découvrir les réglages", aller(), "btn-primary ms-auto"));
       },
@@ -63,10 +62,10 @@
       const message = creer("p", { className: "cd-aide", role: "status" });
       corps.append(
         creer("p", { textContent: "CustomDirecte est gratuit et vit grâce aux élèves qui en parlent. Si l'extension te sert, tu peux l'aider en une minute." }),
-        creerChoix("star", `Donner mon avis sur ${NAVIGATEUR}`, "Ouvre la page de l'extension dans un nouvel onglet.", () => open(STORE + AVIS, "_blank", "noopener")),
-        creerChoix("message-square", "Partager à mes amis", "Envoie-leur le lien pour l'installer.", () => partager(message)),
+        creerChoix("star", `Donner mon avis sur ${NAVIGATEUR}`, () => open(STORE + AVIS, "_blank", "noopener")),
+        creerChoix("message-square", "Partager à mes amis", () => partager(message)),
         message);
-      pied.append(creer("p", { className: "cd-aide", textContent: "Ce message ne reviendra pas." }), creerAction("Fermer", fermer, "btn-primary ms-auto"));
+      pied.append(creerAction("Fermer", fermer, "btn-primary ms-auto"));
     },
   });
 

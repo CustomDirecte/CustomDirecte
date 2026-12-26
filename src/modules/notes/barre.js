@@ -11,7 +11,7 @@
     id: "discret",
     groupe: "notes",
     nom: "Mode discret",
-    description: "Floute tes notes et tes moyennes quand quelqu'un regarde ton écran. Survole une valeur pour la lire.",
+    description: "Floute tes notes. Survole une valeur pour la lire.",
     defaut: false,
     demarrer: () => appliquerFlou(true),
     changer: () => { appliquerFlou(CD.actif("discret")); CD.site.notes.actualiser(); },

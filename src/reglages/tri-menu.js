@@ -11,7 +11,7 @@
     const annonce = creer("span", { className: "visually-hidden", role: "status" });
     const remettre = creerAction("Remettre l'ordre d'origine", () => CD.regler("menu", { ordre: null }), "btn-sm btn-outline-primary");
     const ajouter = creerAction("Ajouter une ligne de séparation", ajouterTrait, "btn-sm btn-outline-primary");
-    const element = creer("div", {}, creer("p", { className: "cd-aide", textContent: "Glisse une rubrique ou une ligne de séparation pour la déplacer, ou utilise les flèches. Décoche une rubrique pour la cacher." }), liste,
+    const element = creer("div", {}, liste,
       creer("div", { className: "cd-rangee" }, ajouter, remettre), annonce);
     element.dataset.recherche = "rubriques visibles ordre du menu réordonner";
 

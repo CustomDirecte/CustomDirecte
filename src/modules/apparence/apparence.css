@@ -155,13 +155,13 @@ html[data-cd-theme~="motif-points"] body { background-image: radial-gradient(col
 html[data-cd-theme~="motif-grille"] body { background-image: linear-gradient(color-mix(in srgb, var(--ed-primary) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ed-primary) 10%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
 html[data-cd-theme~="motif-degrade"] body { background-image: linear-gradient(160deg, color-mix(in srgb, var(--ed-primary) 18%, transparent), transparent 60%); background-attachment: fixed; }
 
-html[data-cd-theme~="carte"]:not([data-darkreader-scheme="dark"]) {
+html[data-cd-theme~="carte"]:not([data-cd-sombre]) {
   --cd-surface: var(--cd-carte);
   :is(.container-bg, .ed-card, .card, .modal-content) { background-color: var(--cd-carte) !important; }
   .table { --bs-table-bg: var(--cd-carte); }
 }
 
-html[data-cd-theme~="texte"]:not([data-darkreader-scheme="dark"]) {
+html[data-cd-theme~="texte"]:not([data-cd-sombre]) {
   --cd-encre: var(--cd-texte);
   :is(#main, .modal-content) :is(p, li, td, dd, label, h1, h2, h3, h4) { color: var(--cd-texte); }
 }

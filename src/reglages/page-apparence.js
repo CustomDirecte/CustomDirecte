@@ -110,8 +110,8 @@
       }),
     }).element;
     const reglagesTheme = creer("div", { className: "cd-blocs" }, ...CD.RUBRIQUES_THEME.map(rubrique),
-      CD.creerBloc({ id: "theme-perso", icone: "star", titre: "Mes thèmes", description: "Enregistre ton thème, partage-le ou utilise celui d'un ami.", reglages: creerThemesPerso() }).element,
-      CD.creerBloc({ id: "theme-css", icone: "settings-2", titre: "CSS personnel", description: "Pour aller plus loin que les réglages.", reglages: creerCss() }).element);
+      CD.creerBloc({ id: "theme-perso", icone: "star", titre: "Mes thèmes", reglages: creerThemesPerso() }).element,
+      CD.creerBloc({ id: "theme-css", icone: "settings-2", titre: "CSS personnel", reglages: creerCss() }).element);
     champs.push({ actualiser: () => { reglagesTheme.inert = !CD.actif("apparence"); } });
     return [CD.creerBlocModule({ ...def, reglages: [] }, champs), creerGalerie(champs), reglagesTheme];
   };

@@ -9,14 +9,14 @@ CD.module({
   id: "place",
   groupe: "confort",
   nom: "Gagner de la place",
-  description: "Moins de cadres vides, plus de contenu à l'écran.",
+  mots: "barre titre tableaux pied",
   reglages: [
     { nom: "entete", type: "choix", libelle: "Barre du haut", attribut: true, defaut: "fine",
       choix: { normale: "Normale", fine: "Fine", retractable: "Rétractable" }, aide: "Rétractable : elle s'efface quand tu descends et revient quand tu remontes." },
     { nom: "titre", type: "choix", libelle: "Titre des pages", attribut: true, defaut: "reduit", choix: { normal: "Normal", reduit: "Réduit", masque: "Masqué" } },
     { nom: "tableaux", type: "choix", libelle: "Hauteur des lignes de tableau", attribut: true, defaut: "normale", choix: { normale: "Normale", compacte: "Compacte", mini: "Mini" } },
     { nom: "professeurs", type: "oui", libelle: "Noms des professeurs dans les notes", attribut: true, defaut: true },
-    { nom: "pied", type: "oui", libelle: "Pied de page", attribut: true, defaut: true, aide: "Accessibilité, mentions légales, contact et aide." },
+    { nom: "pied", type: "oui", libelle: "Pied de page", attribut: true, defaut: true },
   ],
   demarrer() {
     // La page défile dans #main, pas dans la fenêtre.
@@ -36,7 +36,7 @@ CD.module({
   id: "menu",
   groupe: "confort",
   nom: "Trier le menu",
-  description: "Choisis l'ordre des rubriques, leurs lignes de séparation, et cache celles que tu n'ouvres jamais.",
+  mots: "ordre rubriques séparation cacher",
   defaut: false,
   reglages: [
     { nom: "caches", type: "libre", libelle: "Rubriques visibles", defaut: [], ecran: "menu", valide: (v) => Array.isArray(v) && v.every((c) => typeof c === "string") },
@@ -53,7 +53,7 @@ CD.module({
   id: "depart",
   groupe: "confort",
   nom: "Page de départ",
-  description: "Ouvre directement la page que tu consultes le plus après ta connexion.",
+  mots: "accueil connexion ouvrir",
   defaut: false,
   reglages: [
     { nom: "page", type: "choix", libelle: "Ouvrir", defaut: "Notes", choix: { Notes: "Notes", EmploiDuTemps: "Emploi du temps", CahierDeTexte: "Cahier de textes", Messagerie: "Messagerie" } },

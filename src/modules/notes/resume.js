@@ -10,11 +10,11 @@
     id: "resume",
     groupe: "notes",
     nom: "Résumé",
-    description: "Une ligne au-dessus du tableau : ta moyenne, ta série et la matière à travailler en premier.",
+    description: "Une ligne au-dessus du tableau.",
     reglages: [
       { nom: "serie", type: "oui", libelle: "Série de bonnes notes", defaut: true },
       { nom: "fort", type: "oui", libelle: "Meilleure matière", defaut: true },
-      { nom: "priorite", type: "oui", libelle: "Matière à travailler en premier", defaut: true, aide: "Celle où un point de plus fait le plus monter ta moyenne générale." },
+      { nom: "priorite", type: "oui", libelle: "Matière à travailler en premier", defaut: true },
     ],
     changer: () => CD.site.notes.actualiser(),
   });
@@ -89,7 +89,6 @@
       CD.modifierCoef(matiere.cle, saisie.valueAsNumber);
     });
     return creer("section", {}, creer("h3", { textContent: "Coefficient de la matière" }),
-      creer("p", { className: "cd-aide", textContent: "Pour essayer une autre pondération, ou corriger un coefficient que l'établissement n'affiche pas." }),
       creer("div", { className: "cd-champs" }, saisie, appliquer,
         matiere.coefModifie ? creerAction("Rendre celui d'EcoleDirecte", () => { fermer(); CD.modifierCoef(matiere.cle, null); }) : null));
   }

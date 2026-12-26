@@ -80,7 +80,7 @@ CD.module({
   id: "exemple",
   groupe: "notes",                     // notes, cours, confort ou apparence : sa page dans les réglages
   nom: "Mon module",
-  description: "Ce qu'il apporte, en une phrase.",
+  mots: "mots en plus pour la recherche", // `description` : une phrase affichée, seulement si le nom ne suffit pas
   defaut: false,                       // allumé au départ ? vrai si absent
   reglages: [
     { nom: "taille", type: "nombre", libelle: "Taille", defaut: 10, min: 5, max: 20, unite: "px", attribut: true },

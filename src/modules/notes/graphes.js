@@ -20,9 +20,11 @@ CD.graphes = (() => {
    * @param {string} options.nom - Ce que montre la courbe.
    * @param {{ date: string, valeur: number, titre: string, detail?: string }[]} options.points - Dans l'ordre des dates.
    * @param {{ valeur: number, nom: string }[]} [options.reperes] - Lignes horizontales.
+   * @param {number} [options.largeur] - Taille du dessin : plus petite sur un téléphone, pour que le texte reste lisible.
+   * @param {number} [options.hauteur]
    */
-  function courbe({ nom, points, reperes = [] }) {
-    const [L, H, G, D, HAUT, BAS] = [720, 240, 34, 20, 14, 26];
+  function courbe({ nom, points, reperes = [], largeur = 720, hauteur = 240 }) {
+    const [L, H, G, D, HAUT, BAS] = [largeur, hauteur, 34, 20, 14, 26];
     const valeurs = [...points.map((p) => p.valeur), ...reperes.map((r) => r.valeur)];
     // Échelle resserrée, mais d'au moins 4 points : un petit écart ne doit pas sembler énorme.
     let min = Math.floor(Math.min(...valeurs) - 0.5);
@@ -72,12 +74,15 @@ CD.graphes = (() => {
       bulle.style.translate = `${part < 0.2 ? 0 : part > 0.8 ? -100 : -50}% 0`;
     }
     const cacher = () => { bulle.hidden = true; croix.setAttribute("visibility", "hidden"); };
-    svg.addEventListener("pointermove", (e) => {
+    const viser = (e) => {
       const { left, width } = svg.getBoundingClientRect();
       const px = ((e.clientX - left) / width) * L;
       lire(points.length === 1 ? 0 : Math.round(((px - G) / (L - G - D)) * (points.length - 1)));
-    });
-    svg.addEventListener("pointerleave", cacher);
+    };
+    svg.addEventListener("pointermove", viser);
+    svg.addEventListener("pointerdown", viser);
+    // Au doigt, la valeur reste affichée après le toucher, jusqu'à ce qu'on touche ailleurs.
+    svg.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") cacher(); });
     svg.addEventListener("focus", () => lire(lu));
     svg.addEventListener("blur", cacher);
     svg.addEventListener("keydown", (e) => {

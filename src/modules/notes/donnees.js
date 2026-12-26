@@ -77,7 +77,7 @@
     id: "moyennes",
     groupe: "notes",
     nom: "Moyennes toujours visibles",
-    description: "Calcule tes moyennes quand EcoleDirecte ne les affiche pas, et choisis ce que tu veux voir.",
+    mots: "calcul afficher classe rang",
     reglages: [
       { nom: "colonne", type: "oui", libelle: "Moyennes dans Évaluations", defaut: true },
       { nom: "generale", type: "oui", libelle: "Moyenne générale", defaut: true },
@@ -210,7 +210,7 @@
           dateCalcul: visible && !generale.modifiee ? ensemble.dateCalcul : "",
         },
       },
-      resultat: { id: periode.idPeriode, periode: periode.periode, debut: periode.dateDebut, annuelle: Boolean(periode.annuel), examen: Boolean(periode.examenBlanc), matieres, generale, lignes: disciplines.map((d) => lignes.get(d)) },
+      resultat: { id: periode.idPeriode, periode: periode.periode, debut: periode.dateDebut, finie: Boolean(periode.cloture || (periode.dateFin && periode.dateFin < CD.iso(new Date()))), annuelle: Boolean(periode.annuel), examen: Boolean(periode.examenBlanc), matieres, generale, lignes: disciplines.map((d) => lignes.get(d)) },
     };
   }
 
@@ -254,6 +254,7 @@
     const regles = appliquer(toutes);
     const completees = data.periodes.map((periode) => completerPeriode(regles, parametrage, periode, sim, forcer));
     resultats = new Map(completees.map(({ periode, resultat }) => [periode.idPeriode, resultat]));
+    setTimeout(() => CD.actualiserBac?.()); // une fois la réponse enregistrée, quel que soit l'onglet affiché
     // Rien à changer : le site garde sa réponse, seule l'analyse se sert de nos calculs.
     if (!forcer && !sim.nombre && !CD.reglage("lecture", "noms")) return data;
     return { ...data, notes: toutes, parametrage: forcer ? activerAffichage(parametrage) : parametrage, periodes: completees.map((c) => c.periode) };
