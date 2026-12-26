@@ -7,7 +7,7 @@
 
 (() => {
   // En affichage téléphone, `mobile/edt.js` prend la place.
-  if (!CD.extensionActive || CD.appli) return;
+  if (!CD.extensionActive || (CD.appli && CD.appli.plateforme !== "web")) return;
   const { creer, planning } = CD;
   const { cahier } = CD.site;
   const ETROIT = matchMedia("(max-width: 760px)");
@@ -19,7 +19,7 @@
     nom: "Emploi du temps repensé",
     mots: "planning cours devoirs",
     reglages: [
-      { nom: "vue", type: "choix", libelle: "Vue", defaut: "semaine", choix: { semaine: "Semaine", liste: "Liste", jour: "Jour" } },
+      { nom: "vue", type: "choix", libelle: "Vue", defaut: CD.appli?.telephone ? "jour" : "semaine", choix: { semaine: "Semaine", liste: "Liste", jour: "Jour" } },
       { nom: "densite", type: "choix", libelle: "Hauteur des cours", attribut: true, defaut: "complet", choix: { compact: "Compacte", complet: "Confortable" } },
       { nom: "carte", type: "choix", libelle: "Style des cours", attribut: true, defaut: "teinte", choix: { teinte: "Teinté", plein: "Plein", contour: "Contour" } },
       { nom: "couleurs", type: "choix", libelle: "Couleurs des cours", defaut: "site", choix: { site: "Celles du site", palette: "Une par matière", unie: "Couleur principale" }, aide: "Clique sur un cours pour choisir sa couleur." },

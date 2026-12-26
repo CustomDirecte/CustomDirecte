@@ -13,6 +13,12 @@
 
   CD.CONTRAT.services.fil = ["eleveTimeline", "communTimeline"];
 
+  const surOrdinateur = appli.plateforme === "web";
+  if (surOrdinateur) {
+    CD.module({ id: "accueil-resume", groupe: "confort", nom: "Ma journée, devoirs et notes sur l'accueil", mots: "accueil résumé tableau de bord" });
+    CD.module({ id: "quoi-de-neuf", groupe: "confort", nom: "Cloche « Quoi de neuf »", mots: "notifications nouveautés alertes" });
+  }
+
   const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const depuisIso = (jour) => new Date(String(jour).replace(" ", "T").length > 10 ? String(jour).replace(" ", "T") : `${jour}T00:00`);
   const heure = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -142,7 +148,7 @@
     const vus = lireVus();
     feuille({
       titre: "Quoi de neuf ?",
-      classe: "cd-m-centre",
+      classe: appli.estTelephone() ? "cd-m-centre" : "cd-m-centre cd-m-cote",
       remplir(corps, fermer) {
         const dessiner = () => {
           const toutes = notifications();
@@ -174,6 +180,7 @@
 
   appli.vues.ajouterBoutonHaut({
     id: "notifs",
+    visible: () => !surOrdinateur || CD.actif("quoi-de-neuf"),
     creer() {
       const bouton = creer("button", { type: "button", className: "cd-m-cloche" }, CD.icone("bell", 21), creer("i"));
       bouton.addEventListener("click", ouvrirCentre);
@@ -313,12 +320,18 @@
     return boutons.length ? creer("nav", { className: "cd-m-raccourcis", attributs: { "aria-label": "Raccourcis" } }, ...boutons) : null;
   }
 
-  function creerVue(hote) {
+  function creerVue(hote, contexte, telephone) {
     let minuterie = 0;
     const dessiner = () => {
       clearTimeout(minuterie);
       lireFil();
       const e = eleve();
+      if (!telephone) {
+        // Sur ordinateur, le site garde son accueil : nos cartes s'ajoutent au-dessus.
+        hote.replaceChildren(...(e ? [carteCours(e), carteDevoirs(e, dessiner), carteNotes(e), carteNouveautes(dessiner)].filter(Boolean) : []));
+        CD.site.dehors(() => { minuterie = setTimeout(() => { if (hote.isConnected) dessiner(); }, 60_000); });
+        return;
+      }
       const maintenant = new Date();
       let prenom = e?.prenom ?? "";
       try { prenom ||= CD.site.service("comptes").currentUser?.prenom ?? ""; } catch { /* pas encore chargé */ }
@@ -343,5 +356,5 @@
   }
 
   appli.surCopie(() => annoncer());
-  appli.vues.ajouterPage({ code: "accueil", adresse: /^\/(accueil|eleve|e\/\d+(\/accueil)?|eleves\/\d+(\/accueil)?)?\/?$/i, creer: creerVue });
+  appli.vues.ajouterPage({ code: "accueil", adresse: /^\/(accueil|eleve|e\/\d+(\/accueil)?|eleves\/\d+(\/accueil)?)?\/?$/i, bureau: () => surOrdinateur && CD.actif("accueil-resume"), creer: creerVue });
 })();

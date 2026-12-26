@@ -12,22 +12,25 @@
   /** Semaines prêtes de chaque côté du jour regardé. */
   const RAYON = 4;
 
-  CD.module({
-    id: "edt",
-    groupe: "cours",
-    nom: "Emploi du temps repensé",
-    mots: "planning cours devoirs semaine jour liste",
-    reglages: [
-      { nom: "vue", type: "choix", libelle: "Vue", defaut: "jour", choix: { liste: "Liste", jour: "Jour", semaine: "Semaine" } },
-      { nom: "couleurs", type: "choix", libelle: "Couleurs des cours", defaut: "site", choix: { site: "Celles du site", palette: "Une par matière", unie: "Couleur principale" }, aide: "Touche un cours pour choisir sa couleur." },
-      { nom: "weekend", type: "choix", libelle: "Samedi et dimanche", defaut: "auto", choix: { auto: "S'il y a cours", toujours: "Toujours", jamais: "Jamais" } },
-      { nom: "salle", type: "oui", libelle: "Salle", defaut: true },
-      { nom: "prof", type: "oui", libelle: "Professeur", defaut: true },
-      { nom: "devoirs", type: "oui", libelle: "Devoirs et contrôles", defaut: true },
-      { nom: "passes", type: "oui", libelle: "Estomper les cours passés", defaut: true },
-      { nom: "choisies", type: "libre", libelle: "Couleurs choisies", defaut: {}, ecran: "couleursCours", valide: (v) => v && typeof v === "object" && Object.values(v).every((c) => /^#[0-9a-f]{6}$/i.test(c)) },
-    ],
-  });
+  // L'extension a déjà déclaré ce module, avec ces réglages et d'autres : les deux dessins les partagent.
+  if (!CD.modules().some((m) => m.id === "edt")) {
+    CD.module({
+      id: "edt",
+      groupe: "cours",
+      nom: "Emploi du temps repensé",
+      mots: "planning cours devoirs semaine jour liste",
+      reglages: [
+        { nom: "vue", type: "choix", libelle: "Vue", defaut: "jour", choix: { liste: "Liste", jour: "Jour", semaine: "Semaine" } },
+        { nom: "couleurs", type: "choix", libelle: "Couleurs des cours", defaut: "site", choix: { site: "Celles du site", palette: "Une par matière", unie: "Couleur principale" }, aide: "Touche un cours pour choisir sa couleur." },
+        { nom: "weekend", type: "choix", libelle: "Samedi et dimanche", defaut: "auto", choix: { auto: "S'il y a cours", toujours: "Toujours", jamais: "Jamais" } },
+        { nom: "salle", type: "oui", libelle: "Salle", defaut: true },
+        { nom: "prof", type: "oui", libelle: "Professeur", defaut: true },
+        { nom: "devoirs", type: "oui", libelle: "Devoirs et contrôles", defaut: true },
+        { nom: "passes", type: "oui", libelle: "Estomper les cours passés", defaut: true },
+        { nom: "choisies", type: "libre", libelle: "Couleurs choisies", defaut: {}, ecran: "couleursCours", valide: (v) => v && typeof v === "object" && Object.values(v).every((c) => /^#[0-9a-f]{6}$/i.test(c)) },
+      ],
+    });
+  }
 
   const heure = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);

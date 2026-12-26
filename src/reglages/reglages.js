@@ -103,5 +103,7 @@
   CD.surReglages(() => ecran?.actualiser());
   CD.surTheme(() => ecran?.actualiser());
   document.addEventListener("customdirecte:reglages", () => { if (!ecran) CD.ouvrirReglages(); });
-  CD.ajouterBoutonMenu({ id: "reglages", titre: "CustomDirecte", icone: "settings", action: () => CD.ouvrirReglages() });
+  // Gardé à part : l'affichage téléphone le retire et le remet.
+  CD.BOUTON_REGLAGES = { id: "reglages", titre: "CustomDirecte", icone: "settings", action: () => CD.ouvrirReglages() };
+  CD.ajouterBoutonMenu(CD.BOUTON_REGLAGES);
 })();

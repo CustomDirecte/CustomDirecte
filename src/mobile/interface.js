@@ -7,7 +7,7 @@
   if (!CD.extensionActive || !CD.appli) return;
   const { creer, appli } = CD;
   const racine = document.documentElement;
-  racine.dataset.cdAppli = appli.plateforme;
+  if (appli.estTelephone()) racine.dataset.cdAppli = appli.plateforme;
 
   /* ── Barre du bas ── */
 
@@ -119,8 +119,32 @@
   /* ── Passage sur la page ── */
 
   let attente = 0;
+  let telephone = appli.estTelephone();
+  /** La fenêtre s'est élargie : tout ce qui n'est que pour le téléphone s'en va. */
+  function quitterTelephone() {
+    while (appli.vues.fermerPanneau());
+    appli.menu.quitter();
+    barre?.remove();
+    barre = null;
+    document.querySelectorAll(".cd-plier, .cd-m-flottant, .cd-m-titre, .cd-m-haut").forEach((e) => e.remove());
+    document.querySelector("ed-cdt-eleve .cdtnavigation")?.classList.remove("cd-deplie");
+    for (const nom of ["cdAppli", "cdBarre", "cdOrigine"]) delete racine.dataset[nom];
+  }
+
   function completer() {
     attente = 0;
+    if (appli.estTelephone() !== telephone) {
+      telephone = !telephone;
+      // En repassant au téléphone, la barre du haut est refaite à sa place.
+      if (telephone) document.querySelector(".cd-m-haut")?.remove();
+      else quitterTelephone();
+    }
+    if (!telephone) {
+      appli.vues.suivre();
+      appli.vues.dessinerHaut();
+      return;
+    }
+    if (racine.dataset.cdAppli !== appli.plateforme) racine.dataset.cdAppli = appli.plateforme;
     dessinerBarre();
     appli.vues.suivre();
     appli.vues.dessinerHaut();
@@ -236,6 +260,8 @@
     new MutationObserver(planifier).observe(racine, { attributes: true });
     CD.site.surPage(planifier);
     CD.surTheme?.(() => setTimeout(planifier, 300));
+    appli.surForme?.(planifier);
+    CD.surReglages(planifier);
     addEventListener("popstate", planifier);
     planifier();
   }

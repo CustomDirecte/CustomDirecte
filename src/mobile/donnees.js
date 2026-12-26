@@ -112,8 +112,11 @@
   }
 
   /** Envoie une copie neuve à l'application. `force` : sans attendre le délai. */
+  /** Sur un grand écran, rien n'est demandé si ni le résumé ni la cloche ne sont allumés. */
+  const utile = () => appli.plateforme !== "web" || appli.estTelephone() || CD.actif("accueil-resume") || CD.actif("quoi-de-neuf");
+
   function actualiser(force = true) {
-    if (enCours || (!force && Date.now() - derniere < DELAI)) return enCours;
+    if (enCours || !utile() || (!force && Date.now() - derniere < DELAI)) return enCours;
     const compte = CD.site.service("comptes").currentUser;
     if (!compte?.id) return null;
     derniere = Date.now();
@@ -157,6 +160,7 @@
       setTimeout(() => actualiser(true), 1500);
     }, 1000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") actualiser(false); });
+    CD.surReglages((ids) => { if (ids.includes("accueil-resume") || ids.includes("quoi-de-neuf")) actualiser(false); });
     setInterval(() => { if (document.visibilityState === "visible") actualiser(false); }, DELAI);
   }));
 })();

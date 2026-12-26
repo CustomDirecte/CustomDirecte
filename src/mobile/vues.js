@@ -7,6 +7,13 @@
   if (!CD.extensionActive || !CD.appli) return;
   const { creer, appli } = CD;
   const racine = document.documentElement;
+  // Dans les applications, l'écran est toujours un téléphone. Dans l'extension, la fenêtre le dit.
+  appli.estTelephone = () => appli.telephone !== false;
+  /** N'écrit que ce qui change : la page est observée, réécrire la même valeur la ferait tourner sans fin. */
+  const marquer = (nom, valeur) => {
+    if (valeur === undefined) delete racine.dataset[nom];
+    else if (racine.dataset[nom] !== valeur) racine.dataset[nom] = valeur;
+  };
 
   Object.assign(CD.ICONES, {
     "bell": ["M10.268 21a2 2 0 0 0 3.464 0", "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"],
@@ -121,7 +128,7 @@
     });
   }
 
-  const listeVisee = (e) => e.target.closest?.("select:not([multiple])");
+  const listeVisee = (e) => (appli.estTelephone() ? e.target.closest?.("select:not([multiple])") : null);
   let depart = null;
   addEventListener("touchstart", (e) => { depart = listeVisee(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { capture: true, passive: true });
   // Sans glissement du doigt : un appui. La liste d'origine ne s'ouvre pas.
@@ -180,19 +187,20 @@
       derniere = adresse;
       principal.scrollTop = 0;
     }
-    const page = principal && !document.querySelector("ed-login") ? pages.find((p) => p.adresse.test(adresse)) : null;
-    if (courante && (courante.page !== page || courante.adresse !== adresse || !courante.hote.isConnected)) retirer();
+    // Sur ordinateur, seules les pages qui le demandent ajoutent leur contenu, au-dessus de celui du site.
+    const telephone = appli.estTelephone();
+    const page = principal && !document.querySelector("ed-login")
+      ? pages.find((p) => (telephone || p.bureau?.()) && p.adresse.test(adresse)) : null;
+    if (courante && (courante.page !== page || courante.adresse !== adresse || courante.telephone !== telephone || !courante.hote.isConnected)) retirer();
     if (!page) return;
-    const origine = originales.has(page.code);
     if (!courante) {
-      const hote = creer("div", { className: "cd-m-vue", attributs: { "data-vue": page.code } });
+      const hote = creer("div", { className: telephone ? "cd-m-vue" : "cd-m-vue cd-m-bureau", attributs: { "data-vue": page.code } });
       principal.prepend(hote);
-      courante = { page, hote, adresse, vue: page.creer(hote, contexte()) };
+      courante = { page, hote, adresse, telephone, vue: page.creer(hote, contexte(), telephone) };
       courante.vue.dessiner();
     }
-    if (origine) racine.dataset.cdOrigine = page.code;
-    else delete racine.dataset.cdOrigine;
-    racine.dataset.cdVue = page.code;
+    marquer("cdOrigine", telephone && originales.has(page.code) ? page.code : undefined);
+    marquer("cdVue", telephone ? page.code : undefined);
   }
 
   /** Montre la page d'EcoleDirecte à la place de la nôtre, ou revient à la nôtre. */
@@ -243,22 +251,36 @@
   }
 
   function dessinerHaut() {
+    const telephone = appli.estTelephone();
     const barre = document.querySelector("#header-commun");
-    if (!barre || !racine.hasAttribute("data-cd-barre")) return;
-    let titre = barre.querySelector(".cd-m-titre");
-    if (!titre) {
-      titre = creer("h1", { className: "cd-m-titre" });
-      barre.prepend(titre);
+    const connecte = barre && (telephone ? racine.hasAttribute("data-cd-barre") : !document.querySelector("ed-login") && CD.entreesMenu().length > 0);
+    if (!connecte) {
+      if (!telephone) barre?.querySelector(".cd-m-haut")?.remove();
+      return;
     }
-    const texte = titreDeLaPage();
-    if (titre.textContent !== texte) titre.textContent = texte;
+    let titre = barre.querySelector(".cd-m-titre");
+    if (telephone) {
+      if (!titre) {
+        titre = creer("h1", { className: "cd-m-titre" });
+        barre.prepend(titre);
+      }
+      const texte = titreDeLaPage();
+      if (titre.textContent !== texte) titre.textContent = texte;
+    } else titre?.remove();
     let droite = barre.querySelector(".cd-m-haut");
     if (!droite) {
       droite = creer("div", { className: "cd-m-haut" });
-      titre.after(droite);
+      if (telephone) titre.after(droite);
+      else {
+        // Juste avant le compte, à droite de la barre du site.
+        const compte = barre.querySelector(".menu-compte-infos, .avatar-dropdown, ed-menu-compte, .ed-dropdown")?.closest("#header-commun > *, #header-commun > * > *");
+        if (compte) compte.before(droite);
+        else barre.append(droite);
+      }
     }
     for (const b of boutonsHaut) {
       let element = droite.querySelector(`[data-bouton="${b.id}"]`);
+      if (b.visible && !b.visible()) { element?.remove(); continue; }
       if (!element) {
         element = b.creer();
         element.dataset.bouton = b.id;

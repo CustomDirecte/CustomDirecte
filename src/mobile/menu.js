@@ -82,9 +82,19 @@
     if (id) ouvrirPage(id);
     else ouvrirListe();
   }
-  CD.ouvrirReglages = (id) => { ouvrirReglages(id).catch(CD.signaler); };
-  // La bande bleue a son bouton : plus besoin de la rubrique « CustomDirecte ».
-  CD.retirerBoutonMenu("reglages");
+  // Sur ordinateur, les réglages gardent leur panneau.
+  const reglagesDuSite = CD.ouvrirReglages;
+  CD.ouvrirReglages = (id) => {
+    if (appli.estTelephone()) ouvrirReglages(id).catch(CD.signaler);
+    else reglagesDuSite?.(id);
+  };
+  /** Au téléphone, la bande bleue a son bouton : la rubrique « CustomDirecte » du menu ne sert plus. */
+  function placerRubrique() {
+    if (appli.estTelephone()) CD.retirerBoutonMenu("reglages");
+    else if (CD.BOUTON_REGLAGES) CD.ajouterBoutonMenu(CD.BOUTON_REGLAGES);
+  }
+  placerRubrique();
+  appli.surForme?.(placerRubrique);
 
   /* ── Menu ── */
 
@@ -151,6 +161,15 @@
 
   appli.menu = {
     completer,
+    quitter() {
+      const menu = dialogue();
+      if (!menu?.classList.contains("cd-m-menu")) { document.querySelector(".cd-m-compte")?.remove(); return; }
+      fermerPage();
+      // Ouvert par-dessus la page, on le ferme. Sur ordinateur, le site s'en sert comme colonne : il reste.
+      if (menu.matches(":modal")) menu.close();
+      menu.classList.remove("cd-m-menu");
+      document.querySelectorAll(".cd-m-bandeau-outils, .cd-m-compte").forEach((e) => e.remove());
+    },
     /** Retour du téléphone : d'une page à la liste des réglages, puis au menu. */
     retour() {
       if (!page || !dialogue()?.open) return false;

@@ -87,7 +87,10 @@ Non coché : pas encore vérifié. Rien n'est vérifié sur un vrai téléphone.
 
 - [x] Écrans de téléphone communs, dans `src/mobile/`
 - [x] L'extension les montre sur une fenêtre étroite et haute, avec un interrupteur dans « Confort »
-- [x] Affichage large inchangé (5 écrans comparés point par point)
+- [x] Passage de large à étroit sans recharger la page, donc sans reconnexion
+- [x] Sur ordinateur : « Ma journée », devoirs, notes et « Quoi de neuf » sur l'accueil, cloche en haut
+- [x] Deux interrupteurs dans « Confort » pour les couper
+- [x] Réglages partagés entre les deux affichages (emploi du temps compris)
 - [ ] À essayer avec un vrai compte, sur un ordinateur et sur Firefox pour Android
 
 ## Fonctions du téléphone sur Android

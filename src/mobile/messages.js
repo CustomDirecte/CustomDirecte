@@ -9,7 +9,7 @@
   if (!CD.extensionActive || !CD.appli) return;
 
   const SEUIL = 90;
-  const ligneDe = (e) => e.target.closest?.("ed-messagerie ed-vs-message .un-message");
+  const ligneDe = (e) => (CD.appli.estTelephone() ? e.target.closest?.("ed-messagerie ed-vs-message .un-message") : null);
   const caseDe = (ligne) => ligne.querySelector("input.form-check-input[type=checkbox]");
   const cochees = () => [...document.querySelectorAll("ed-vs-message input[type=checkbox]:checked")];
 
