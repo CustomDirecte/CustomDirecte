@@ -20,6 +20,7 @@ CD.CONTRAT = Object.freeze({
     cahierJour: "ed-cdt-eleve-view-day",
     cahierOnglets: "ed-cdt-eleve-onglets",
     calendrier: "bs-days-calendar-view",
+    accueilEleve: "ed-accueil-eleve",
   },
   /** Endroits de la page où l'extension ajoute quelque chose. */
   elements: {
@@ -39,6 +40,9 @@ CD.CONTRAT = Object.freeze({
     cahier: ["cahierDeTextesParDate", "setDevoirEffectue"],
     comptes: ["refreshMenu", "isEleve"],
     http: ["request", "jsonp", "post"],
+    // Les applications mobiles : se reconnecter sans redemander le mot de passe.
+    authentification: ["doLogin", "refreshAccounts"],
+    reconnexion: ["openModalReconnexion", "startObserving"],
   },
   /** Classes d'outils, reconnues à leurs méthodes statiques. */
   outils: {

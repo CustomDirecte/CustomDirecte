@@ -205,8 +205,88 @@
     };
   }
 
-  /** Vrai si ce texte cite un cours, un devoir ou une note de la démo. */
+  /* ── Accueil : post-its, agenda et nouveautés ── */
+
+  const enFrancais = (jour) => jour.split("-").reverse().join("/");
+  const personne = (civilite, nom, prenom = "") => ({ id: idDe(`personne|${nom}`), civilite, nom, prenom, particule: "", type: "P", role: "P", name: `${civilite} ${nom}`.trim() });
+
+  // [type (couleur du site), auteur, texte]
+  const POSTITS = [
+    ["alerte", ["Mme", "BERNARD"], "Réunion parents-professeurs jeudi à 18 h, salle polyvalente."],
+    ["info", ["M.", "MARTIN"], "Photo de classe mardi prochain à 10 h."],
+    ["couleur5", ["Mme", "PETIT"], "Le CDI sera fermé vendredi après-midi."],
+  ];
+  const listerPostits = (aujourdhui) => POSTITS.map(([type, auteur, texte], i) => ({
+    id: idDe(`postit|${i}`), type, contenu: encoder(texte), dateCreation: enFrancais(decaler(aujourdhui, -1 - i)),
+    dateDebut: enFrancais(decaler(aujourdhui, -1 - i)), dateFin: enFrancais(decaler(aujourdhui, 7 + i)), cible: [], auteur: personne(...auteur),
+  }));
+
+  // [dans combien de jours, début, fin, titre, description, couleur]
+  const EVENEMENTS = [
+    [3, "13:00", "17:00", "Sortie au musée des sciences", "Départ devant l'établissement.", "#1796b0"],
+    [8, "18:00", "19:30", "Réunion d'orientation", "Présentation des spécialités de terminale.", "#9b59b6"],
+    [12, "08:00", "10:00", "Devoir commun de mathématiques", "Calculatrice autorisée.", "#e67e22"],
+  ];
+  const listerEvenements = (aujourdhui) => EVENEMENTS.map(([dans, de, a, libelle, texte, color]) => {
+    const jour = decaler(aujourdhui, dans);
+    return {
+      id: idDe(`evenement|${libelle}`), libelle, text: libelle, description: encoder(`<p>${texte}</p>`), theme: "", color,
+      dateDebut: jour, heureDebut: de, dateFin: jour, heureFin: a, dateCreation: aujourdhui, dateFormatee: `${enFrancais(jour)} de ${de} à ${a}`,
+      idAuteur: idDe("personne|BERNARD"), typeAuteur: "P", readonly: true, estSupprimable: false, typeEvenement: "", titreEvenement: "",
+    };
+  });
+
+  /* ── Messagerie ── */
+
+  // [il y a combien de jours, expéditeur, lu, sujet, texte]
+  const MESSAGES = [
+    [0, ["Mme", "BERNARD"], false, "Sortie au musée des sciences : autorisation à rendre", "Bonjour,<br><br>Merci de rapporter l'autorisation signée avant vendredi.<br><br>Mme Bernard"],
+    [1, ["M.", "MARTIN"], false, "Résultats du devoir de mathématiques", "Bonjour à toutes et à tous,<br><br>Les notes sont en ligne. La correction aura lieu au prochain cours."],
+    [4, ["Mrs", "SMITH"], true, "Exposé d'anglais : ordre de passage", "Hello,<br><br>Vous trouverez l'ordre de passage affiché en salle L02."],
+    [9, ["M.", "ROBERT"], true, "Salle modifiée jeudi", "Bonjour,<br><br>Le cours de jeudi aura lieu au CDI."],
+  ];
+  const listerMessages = (aujourdhui) => MESSAGES.map(([ilYA, auteur, read, subject, texte], i) => ({
+    id: idDe(`message|${i}`), responseId: 0, forwardId: 0, mtype: "received", read, idDossier: -1, idClasseur: 0, transferred: false, answered: false,
+    to_cc_cci: "to", brouillon: false, canAnswer: false, subject, content: encoder(`<p>${texte}</p>`), date: `${decaler(aujourdhui, -ilYA)} 17:${30 - i}:00`,
+    files: [], from: personne(...auteur), to: [],
+  }));
+
+  /** Le fil « Quoi de neuf » de l'accueil. */
+  function listerNouveautes(aujourdhui) {
+    const [message] = listerMessages(aujourdhui);
+    return [
+      { date: aujourdhui, typeElement: "Messagerie", idElement: message.id, titre: "Nouveau message", soustitre: message.from.name, contenu: message.subject },
+      { date: decaler(aujourdhui, -1), typeElement: "Note", idElement: idDe("nouveaute|note"), titre: "Nouvelle évaluation", soustitre: "MATHEMATIQUES", contenu: "Contrôle" },
+      { date: decaler(aujourdhui, -4), typeElement: "VieScolaire", idElement: idDe("nouveaute|vie"), titre: "Vie scolaire", soustitre: "Retard", contenu: "10 minutes" },
+    ];
+  }
+
+  /* ── QCM ── */
+
+  // [titre, commencé il y a, fini il y a] : en jours, null si pas encore.
+  const QCM = [["Les dérivées : entraînement", null, null], ["La Troisième République", 1, null], ["Vocabulary, unit 5", 6, 6]];
+  const listerQCM = (aujourdhui) => QCM.map(([titre, debut, fin]) => ({
+    idAssociation: idDe(`qcm|${titre}`), idQCM: idDe(`questionnaire|${titre}`), titre,
+    debute: debut === null ? "" : `${decaler(aujourdhui, -debut)} 17:00:00`, fini: fin === null ? "" : `${decaler(aujourdhui, -fin)} 17:20:00`,
+  }));
+
+  /* ── Vie scolaire ── */
+
+  const listerVie = (aujourdhui) => ({
+    absencesRetards: [
+      { id: idDe("vie|absence"), typeElement: "Absence", date: decaler(aujourdhui, -12), displayDate: `le ${enFrancais(decaler(aujourdhui, -12))} de 08:00 à 10:00`, libelle: "2 heures", motif: "Rendez-vous médical", justifie: true, typeJustification: "JUS", commentaire: "" },
+      { id: idDe("vie|retard"), typeElement: "Retard", date: decaler(aujourdhui, -4), displayDate: `le ${enFrancais(decaler(aujourdhui, -4))} à 08:05`, libelle: "10 min", motif: "", justifie: false, typeJustification: "", commentaire: "" },
+    ],
+    dispenses: [],
+    sanctionsEncouragements: [
+      { id: idDe("vie|encouragement"), typeElement: "Encouragement", date: decaler(aujourdhui, -8), motif: "Très bonne participation", libelle: "Félicitations", par: "Mrs SMITH", aFaire: "", dateDeroulement: "", commentaire: "" },
+      { id: idDe("vie|punition"), typeElement: "Punition", date: decaler(aujourdhui, -20), motif: "Oubli de matériel", libelle: "Devoir supplémentaire", par: "M. MARTIN", aFaire: "Exercices 4 et 5", dateDeroulement: "", commentaire: "" },
+    ],
+    parametrage: { justificationEnLigne: false, absenceCommentaire: true, retardCommentaire: true, sanctionsVisible: true, sanctionParQui: true, sanctionDateDeroulement: true, encouragementsVisible: true, affichageTaches: true, afficherRetards: true, displaySanctionsEncouragements: true },
+  });
+
+  /** Vrai si ce texte cite un élément de la démo : cours, devoir, note, message… */
   const citeDemo = (texte) => /(^|\D)99\d{7}(\D|$)/.test(texte);
 
-  CD.demoDonnees = { versJour, listerCours, lireJour, listerDevoirs, remplacerNotes, citeDemo };
+  CD.demoDonnees = { versJour, listerCours, lireJour, listerDevoirs, remplacerNotes, listerPostits, listerEvenements, listerNouveautes, listerMessages, listerQCM, listerVie, citeDemo };
 })();
