@@ -1,6 +1,25 @@
 # Développer CustomDirecte
 
-Une seule base de code pour Chrome et Firefox. Aucune compilation : Chrome lit directement les fichiers de `src/`, et Firefox une copie avec son propre manifeste.
+Une seule base de code pour l'extension (Chrome, Firefox) et les applications (Android, iOS). Pour l'extension, aucune compilation : Chrome lit directement les fichiers de `src/`, et Firefox une copie avec son propre manifeste.
+
+## Branches
+
+| Branche | Rôle |
+|---|---|
+| `dev` | le travail en cours : extension, Android et iOS. Chaque envoi les teste et les construit (Actions, « Développement ») |
+| `main` | la version publiée |
+
+## Trois versions, un code commun
+
+| Version | Ce qui lui est propre | La construire |
+|---|---|---|
+| Extension | `src/manifest.json`, `src/popup/` | `npm run construire` |
+| Android | `mobile/android/`, `mobile/web/` | `npm run appli`, puis Gradle (GitHub le fait) |
+| iOS | `mobile/ios/`, `mobile/web/` | `mobile/outils/ipa.sh`, sur un Mac |
+
+Tout ce qui touche au site est dans `src/`, écrans de téléphone compris : une correction y vaut pour les trois.
+`mobile/web/` ne contient que ce qui parle au téléphone (notifications, widgets, connexion gardée). Les widgets et les
+notifications eux-mêmes sont écrits en Kotlin et en Swift. `npm run apercu` montre les applications dans le navigateur.
 
 ## Installer la version de développement
 

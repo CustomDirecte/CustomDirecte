@@ -1,11 +1,12 @@
 # Applications Android et iOS
 
 EcoleDirecte avec CustomDirecte dans une application, avec en plus : barre de navigation en bas, notifications, suivi du
-cours en cours, widgets, raccourcis, recherche, agenda du téléphone et montre. L'interface injectée est la même que celle de l'extension (`src/`), complétée par `web/`.
+cours en cours, widgets, raccourcis, recherche, agenda du téléphone et montre. L'interface injectée est celle de l'extension
+(`src/`, écrans de téléphone compris), complétée par `web/` pour ce qui parle au téléphone.
 
 | Dossier | Contenu |
 |---|---|
-| `web/` | Ce qui s'ajoute à l'extension sur téléphone |
+| `web/` | Le pont avec le téléphone : notifications, widgets, connexion gardée |
 | `android/` | Application Android (Kotlin, Glance) et Wear OS (`montre/`) |
 | `ios/` | Application iOS (Swift, WidgetKit, ActivityKit) et Apple Watch (`Montre/`), projet fabriqué par XcodeGen |
 | `outils/` | Fabrication du code injecté, essais sur émulateur et simulateur |
@@ -13,7 +14,7 @@ cours en cours, widgets, raccourcis, recherche, agenda du téléphone et montre.
 
 ## Obtenir les fichiers
 
-Sur GitHub, onglet **Actions**, « Applications mobiles » : chaque envoi sur la branche `mobile` produit les artefacts
+Sur GitHub, onglet **Actions**, « Développement » : chaque envoi sur la branche `dev` produit l'extension, les artefacts
 `android` et `ios` (version normale), puis `android-demo` et `ios-demo` une fois les essais réussis, et les captures.
 
 Il y a deux versions. La version **démo** ajoute des cours, devoirs et notes fictifs à ton compte, comme le mode démo de

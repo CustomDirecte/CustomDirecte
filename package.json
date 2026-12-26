@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
     "construire": "node outils/construire.cjs",
-    "firefox": "node outils/construire.cjs --dev firefox"
+    "firefox": "node outils/construire.cjs --dev firefox",
+    "appli": "node mobile/outils/construire-web.cjs",
+    "apercu": "node mobile/apercu/serveur.cjs"
   }
 }

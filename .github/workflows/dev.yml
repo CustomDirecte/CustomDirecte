@@ -1,10 +1,11 @@
-# Les applications Android et iOS, depuis la branche « mobile ». Rien n'est publié : les fichiers sont des artefacts.
-name: Applications mobiles
+# La branche « dev » : l'extension, l'application Android et l'application iOS, depuis le même code.
+# Rien n'est publié : les fichiers sont des artefacts.
+name: Développement
 
 on:
   push:
-    branches: [mobile]
-    paths: ["mobile/**", "src/**", ".github/workflows/mobile.yml"]
+    branches: [dev]
+    paths: ["src/**", "mobile/**", "tests/**", "outils/**", "package.json", ".github/workflows/dev.yml", ".github/workflows/verifier.yml"]
   workflow_dispatch:
     inputs:
       version:
@@ -21,11 +22,17 @@ env:
   VERSION: ${{ inputs.version || 'les-deux' }}
 
 concurrency:
-  group: mobile-${{ github.ref }}
+  group: dev-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Tests et archives Chrome et Firefox. Les applications ne sont compilées que s'ils passent.
+  extension:
+    name: Extension
+    uses: ./.github/workflows/verifier.yml
+
   android:
+    needs: extension
     name: APK et essai sur émulateur
     runs-on: ubuntu-24.04
     timeout-minutes: 50
@@ -40,8 +47,6 @@ jobs:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties') }}
           restore-keys: gradle-
-      - name: Tests de l'extension
-        run: npm test
       - name: Tests et compilation de la version normale
         if: env.VERSION != 'demo'
         run: |
@@ -118,6 +123,7 @@ jobs:
           path: captures/
 
   ios:
+    needs: extension
     name: IPA et essai sur simulateur
     runs-on: macos-26
     timeout-minutes: 45
