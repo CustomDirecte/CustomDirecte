@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aperçu CustomDirecte</title>
+  <link rel="stylesheet" href="apercu.css">
+</head>
+<body>
+  <aside id="reglages">
+    <label>Téléphone <select id="modele"></select></label>
+
+    <fieldset id="vues">
+      <legend>Écran</legend>
+      <label><input type="radio" name="vue" value="app" checked> Application</label>
+      <label><input type="radio" name="vue" value="accueil"> Widgets</label>
+      <label><input type="radio" name="vue" value="verrou"> Verrouillé</label>
+      <label><input type="radio" name="vue" value="notifs"> Notifications</label>
+    </fieldset>
+
+    <label class="ligne"><input type="checkbox" id="sombre"> Thème sombre</label>
+
+    <fieldset>
+      <legend>Site</legend>
+      <label class="ligne"><input type="checkbox" id="demo"> Données fictives (version démo)</label>
+      <label class="ligne"><input type="checkbox" id="original"> Site original (sans injection)</label>
+      <div class="boutons">
+        <button type="button" id="retour">Retour</button>
+        <button type="button" id="recharger">Recharger</button>
+        <button type="button" id="connexion">Connexion</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Moment simulé</legend>
+      <label class="ligne"><input type="checkbox" id="reel"> Maintenant</label>
+      <input type="date" id="jour" aria-label="Jour">
+      <label><span id="heureTexte"></span> <input type="range" id="heure" min="360" max="1320" step="5"></label>
+      <label class="ligne"><input type="checkbox" id="dateSite"> Aussi dans le site</label>
+      <p id="source"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Widgets</legend>
+      <label>Apparence
+        <select id="apparence">
+          <option value="auto">Comme le téléphone</option><option value="clair">Clair</option>
+          <option value="sombre">Sombre</option><option value="couleur">Couleur</option>
+        </select>
+      </label>
+      <div id="couleurs" role="radiogroup" aria-label="Couleur"></div>
+      <label class="ligne"><input type="checkbox" id="salle" checked> Salle</label>
+      <label class="ligne"><input type="checkbox" id="prof"> Professeur</label>
+      <label class="android">Fond
+        <select id="opacite"><option value="100">Opaque</option><option value="75">Léger</option><option value="40">Transparent</option></select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Faire arriver une notification</legend>
+      <div class="boutons">
+        <button type="button" data-alerte="rappel">Rappel</button>
+        <button type="button" data-alerte="devoirs">Devoirs</button>
+        <button type="button" data-alerte="note">Note</button>
+        <button type="button" data-alerte="annule">Annulé</button>
+        <button type="button" data-alerte="salle">Salle</button>
+      </div>
+    </fieldset>
+    <p id="erreur" role="alert"></p>
+  </aside>
+
+  <main id="scene">
+    <div id="telephone">
+      <div id="ecran" tabindex="0">
+        <div id="barre-etat"></div>
+        <div id="contenu">
+          <img id="site" alt="Le site dans l'application" draggable="false">
+          <div id="natif"></div>
+        </div>
+        <div id="barre-bas"></div>
+        <div id="ilot"></div>
+        <div id="alerte"></div>
+      </div>
+      <button type="button" id="accueil-physique" aria-label="Bouton principal"></button>
+    </div>
+  </main>
+
+  <script>window.CD = {};</script>
+  <script src="donnees.js"></script>
+  <script src="natif.js"></script>
+  <script src="apercu.js"></script>
+</body>
+</html>

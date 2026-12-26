@@ -1,0 +1,191 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: #e9ebf0;
+  color: #17191e;
+  font: 14px/1.35 system-ui, "Segoe UI", sans-serif;
+}
+
+/* ── Réglages ── */
+
+#reglages { display: flex; flex-direction: column; gap: 12px; width: 280px; flex: none; padding: 16px; overflow-y: auto; background: #fff; }
+fieldset { display: flex; flex-direction: column; gap: 6px; border: 0; border-top: 1px solid #dfe2e8; padding-top: 8px; }
+legend { float: left; width: 100%; margin-bottom: 4px; font-weight: 700; }
+legend + * { clear: both; }
+label { display: flex; flex-direction: column; gap: 4px; }
+label.ligne, #vues label { flex-direction: row; align-items: center; gap: 8px; }
+select, input[type="date"], button { font: inherit; padding: 5px 8px; border: 1px solid #c3c8d2; border-radius: 8px; background: #fff; color: inherit; }
+input[type="range"] { width: 100%; }
+button { cursor: pointer; }
+button:hover { background: #f1f3f7; }
+.boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+#couleurs { display: flex; gap: 8px; }
+#couleurs input { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--teinte); cursor: pointer; }
+#couleurs input:checked { outline: 2px solid var(--teinte); outline-offset: 2px; }
+body:not(.sur-android) .android { display: none; }
+#source { color: #5b616e; font-size: 12px; }
+#erreur { color: #b00020; }
+
+/* ── Téléphone ── */
+
+#scene { flex: 1; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+#telephone {
+  position: relative;
+  padding: 12px;
+  border-radius: calc(var(--coins) + 12px);
+  background: #101114;
+  box-shadow: 0 0 0 2px #4a4d55 inset, 0 18px 48px rgb(0 0 0 / 0.25);
+}
+#telephone.bouton { padding: 70px 14px; border-radius: 52px; }
+#accueil-physique { display: none; }
+#telephone.bouton #accueil-physique { display: block; position: absolute; bottom: 10px; left: calc(50% - 26px); width: 52px; height: 52px; border: 2px solid #4a4d55; border-radius: 50%; background: none; }
+
+#ecran {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--largeur);
+  height: var(--hauteur);
+  overflow: hidden;
+  border-radius: var(--coins);
+  background: #fff;
+  color: #17191e;
+  outline: none;
+  font-family: -apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif;
+  user-select: none;
+}
+.android #ecran { font-family: Roboto, "Segoe UI", sans-serif; }
+#ecran:focus-visible { box-shadow: 0 0 0 3px #4c8dff; }
+#ecran[data-vue="accueil"] { background: linear-gradient(160deg, #a9b8d8, #d9c6d8 55%, #f0d9c4); }
+#ecran[data-vue="accueil"].sombre { background: linear-gradient(160deg, #1b2338, #2c2139 55%, #3a2a26); }
+#ecran[data-vue="verrou"], #ecran[data-vue="notifs"] { background: linear-gradient(170deg, #141a2e, #33203f 60%, #5a2f3c); }
+
+#barre-etat { display: flex; justify-content: space-between; align-items: center; flex: none; height: var(--haut); padding: 0 22px; background: var(--fond-haut); font-weight: 600; font-size: 15px; }
+.ilot #barre-etat { padding: 4px 24px 0; font-size: 17px; }
+.android #barre-etat { font-size: 13px; font-weight: 500; }
+.texte-clair #barre-etat, .texte-clair #barre-bas { color: #fff; }
+.heure { display: flex; align-items: center; gap: 8px; }
+.puce { padding: 2px 9px; border-radius: 999px; background: #A3133C; color: #fff; font-size: 12px; }
+.pictos { display: flex; align-items: flex-end; gap: 6px; }
+.pictos i { display: block; }
+.reseau { width: 16px; height: 11px; background: currentColor; clip-path: polygon(0 100%, 0 75%, 18% 75%, 18% 100%, 27% 100%, 27% 52%, 45% 52%, 45% 100%, 54% 100%, 54% 27%, 72% 27%, 72% 100%, 81% 100%, 81% 0, 100% 0, 100% 100%); }
+.wifi { width: 15px; height: 11px; background: currentColor; clip-path: polygon(50% 100%, 0 28%, 18% 10%, 50% 0, 82% 10%, 100% 28%); }
+.batterie { width: 24px; height: 11px; border-radius: 3px; background: linear-gradient(90deg, currentColor 72%, transparent 72%); box-shadow: 0 0 0 1px currentColor; }
+
+#contenu { position: relative; flex: 1; min-height: 0; }
+#site { display: block; width: 100%; height: 100%; background: #fff; touch-action: none; cursor: pointer; }
+#natif { height: 100%; }
+
+#barre-bas { display: grid; place-items: center; flex: none; height: var(--bas); background: var(--fond-bas); }
+.trait { width: 36%; height: 5px; border-radius: 3px; background: currentColor; }
+.boutons-android { display: flex; gap: 70px; align-items: center; }
+.boutons-android i { width: 13px; height: 13px; border: 2px solid currentColor; }
+.boutons-android i:nth-child(1) { border: 0; background: currentColor; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.boutons-android i:nth-child(2) { border-radius: 50%; }
+
+/* ── Encoches et Dynamic Island ── */
+
+#ilot { position: absolute; top: 11px; left: 50%; translate: -50% 0; z-index: 3; }
+.ilot #ilot { display: flex; justify-content: space-between; align-items: center; width: 124px; height: 36px; border-radius: 20px; background: #000; color: #fff; font-size: 13px; font-weight: 600; }
+.ilot #ilot.actif { width: 204px; padding: 0 14px; cursor: pointer; }
+.ilot #ilot.ouvert { display: block; width: calc(100% - 22px); height: auto; border-radius: 34px; cursor: pointer; }
+#ilot .compte { font-variant-numeric: tabular-nums; }
+#ilot .activite { background: none; color: #fff; }
+.encoche #ilot { top: 0; width: 160px; height: 30px; border-radius: 0 0 20px 20px; background: #000; }
+.trou #ilot { top: calc(var(--haut) / 2 - 8px); width: 16px; height: 16px; border-radius: 50%; background: #000; }
+
+/* ── Écrans natifs ── */
+
+.fond { height: 100%; overflow-y: auto; scrollbar-width: none; padding: 8px 16px 24px; }
+.fond h2 { font-size: 12px; font-weight: 600; opacity: 0.75; }
+.grille { display: flex; flex-direction: column; gap: 14px; }
+.rang { display: flex; gap: 16px; }
+
+.verrou, .centre { color: #fff; }
+.verrou { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.verrou .horloge { font-size: 92px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.verrou.android .horloge { margin-top: 30px; font-size: 64px; font-weight: 400; }
+.verrou .date { font-size: 17px; font-weight: 600; margin-top: 16px; }
+.verrou.android .date { margin-top: 0; font-size: 15px; font-weight: 400; }
+.complications { display: flex; gap: 14px; margin-top: 4px; }
+.rect { display: flex; flex-direction: column; width: 180px; padding: 8px 12px; border-radius: 16px; background: rgb(255 255 255 / 0.14); line-height: 1.25; white-space: nowrap; overflow: hidden; }
+.rect .second { opacity: 0.7; }
+.rond { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 76px; height: 76px; border-radius: 50%; background: rgb(255 255 255 / 0.14); font-size: 12px; }
+.pile { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: auto; }
+.centre .pile { margin-top: 10px; }
+
+.activite { display: flex; flex-direction: column; gap: 7px; padding: 14px; border-radius: 24px; background: rgb(255 255 255 / 0.92); color: #17191e; text-align: left; }
+.activite .haut { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.activite b, .activite .bas { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activite b { font-size: 16px; }
+.activite .compte { font-size: 20px; font-variant-numeric: tabular-nums; }
+.activite .bas { font-size: 13px; opacity: 0.65; }
+.sombre .activite { background: rgb(28 30 36 / 0.92); color: #fff; }
+.avance { height: 5px; border-radius: 3px; background: rgb(128 128 128 / 0.3); overflow: hidden; }
+.avance i { display: block; height: 100%; background: var(--matiere); }
+
+.notif { display: flex; gap: 10px; padding: 12px 14px; border-radius: 24px; background: rgb(255 255 255 / 0.92); color: #17191e; text-align: left; line-height: 1.3; }
+.notif > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.notif .haut { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.notif .quand, .notif .appli { font-size: 12px; opacity: 0.6; }
+.notif .texte { font-size: 13px; }
+.notif b { font-size: 14px; }
+.notif .avance { margin-top: 8px; }
+.notif .actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #A3133C; }
+.sombre .notif .actions { color: #FE90A3; }
+.pastille { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: #A3133C; color: #fff; font-weight: 800; }
+.notif.android .pastille { width: 28px; height: 28px; border-radius: 50%; }
+.sombre .notif { background: rgb(28 30 36 / 0.92); color: #fff; }
+
+#alerte { position: absolute; z-index: 4; top: calc(var(--haut) + 4px); left: 8px; right: 8px; translate: 0 -200%; visibility: hidden; transition: translate 0.25s, visibility 0.25s; }
+#alerte.visible { translate: 0 0; visibility: visible; }
+#alerte .notif { box-shadow: 0 8px 30px rgb(0 0 0 / 0.3); }
+
+/* ── Widgets ── */
+
+.widget { --texte: #17191e; --second: #5b616e; --surface: #fff; --teinte: var(--accent); --surligne: rgb(0 0 0 / 0.08); display: flex; flex-direction: column; flex: none; overflow: hidden; border-radius: 22px; background: var(--surface); color: var(--texte); text-align: left; }
+.sombre .widget, .widget.sombre { --texte: #f1f3f5; --second: #adb3bf; --surface: #17191e; --surligne: rgb(255 255 255 / 0.12); --teinte: color-mix(in srgb, var(--accent), white 45%); }
+.sombre .widget.noir, .widget.noir.sombre { --teinte: #e9ecef; }
+.widget.clair { --texte: #17191e; --second: #5b616e; --surface: #fff; --surligne: rgb(0 0 0 / 0.08); --teinte: var(--accent); }
+.widget.plein { --texte: #fff; --second: #e9e9ee; --surface: var(--accent); --teinte: #fff; --surligne: rgb(255 255 255 / 0.2); }
+.widget.ios { padding: 14px; gap: 2px; }
+.widget.android { border-radius: 20px; padding: 10px 14px; background: color-mix(in srgb, var(--surface) var(--opacite), transparent); }
+.widget.android.petite.prochain { justify-content: flex-start; }
+.widget .moment { flex: none; color: var(--teinte); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.widget .tete { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.widget .titre { font-size: 17px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.widget .lieu { color: var(--second); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.widget.prochain.deux { flex-direction: row; gap: 12px; }
+.widget.prochain.deux > * { flex: 1; min-width: 0; }
+.widget .suite, .widget .liste { display: flex; flex-direction: column; min-height: 0; }
+.widget .liste { overflow: hidden; }
+.widget.android .liste { overflow-y: auto; scrollbar-width: none; }
+.widget.android > .cours:first-of-type { margin-top: 8px; }
+.widget .moment + .liste, .widget .entete + .liste { margin-top: 3px; }
+.widget .entete { display: flex; flex: none; justify-content: space-between; gap: 8px; }
+.widget .entete .compte { color: var(--second); font-size: 11.5px; white-space: nowrap; }
+.widget .liste .moment { margin-top: 8px; }
+.widget .puis { display: flex; gap: 6px; align-items: center; margin-top: auto; font-size: 11.5px; white-space: nowrap; }
+.widget .puis i { width: 6px; height: 6px; border-radius: 50%; background: var(--matiere); }
+.widget .puis b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.widget .puis span { color: var(--second); }
+.cours { display: flex; gap: 8px; flex: none; padding: 2px 4px; border-radius: 8px; }
+.cours i { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--matiere); }
+.cours div { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.cours b, .cours span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cours b { font-size: 12.5px; }
+.cours span { font-size: 11.5px; color: var(--second); }
+.cours.surligne { background: var(--surligne); }
+.cours.annule b { text-decoration: line-through; }
+.widget.devoirs .moment { padding-top: 5px; }
+.widget.devoirs .moment:first-child { padding-top: 0; }
+.devoir { display: flex; gap: 6px; flex: none; font-size: 12.5px; white-space: nowrap; }
+.devoir span { overflow: hidden; text-overflow: ellipsis; }
+.widget.android .devoir span { flex: 1; }
+.devoir b { color: var(--teinte); font-size: 11.5px; }
+.widget .vide { margin: auto; color: var(--second); font-size: 13px; }
+#ecran.sombre .fond.accueil { color: #f1f3f5; }
