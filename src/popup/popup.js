@@ -60,7 +60,8 @@ async function demarrer() {
   document.documentElement.dataset.mode = etat.sombre ? "sombre" : "clair";
   $("#actif").hidden = false;
   $("#demo").hidden = !etat.demoDisponible;
-  for (const saisie of document.querySelectorAll("input")) {
+  if (etat.demoDisponible) preparerDate(etat, envoyer);
+  for (const saisie of document.querySelectorAll("input[role=switch]")) {
     saisie.checked = etat[saisie.name];
     saisie.addEventListener("change", async () => {
       await envoyer({ type: "changer", nom: saisie.name, valeur: saisie.checked });
@@ -74,6 +75,42 @@ async function demarrer() {
   if (etat.actif) montrerPrincipal("Ouvrir les réglages", async () => { await afficherSite(); await envoyer({ type: "reglages" }); });
   else if (!affiche) montrerPrincipal("Aller sur EcoleDirecte", afficherSite);
   await preparerDev(envoyer, afficherSite);
+}
+
+/** Date simulée. La page se recharge à chaque choix, le menu reste ouvert pour en essayer d'autres. */
+function preparerDate({ decalage }, envoyer) {
+  const cadre = $("#date");
+  const jour = $("#jour");
+  const heure = $("#heure");
+  const deux = (n) => String(n).padStart(2, "0");
+  const montrerHeure = () => { $("#heure-texte").value = `${Math.floor(heure.value / 60)} h ${deux(heure.value % 60)}`; };
+  const activer = (oui) => { cadre.dataset.actif = oui; $("#aujourdhui").hidden = !oui; };
+  const montrer = (date, minutes) => {
+    jour.value = `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
+    heure.value = minutes;
+    montrerHeure();
+  };
+  const choisi = new Date(Date.now() + decalage);
+  // Sans date choisie, 10 h : un moment où il y a cours.
+  montrer(choisi, decalage ? choisi.getHours() * 60 + choisi.getMinutes() : 600);
+  activer(Boolean(decalage));
+
+  const appliquer = async () => {
+    // Pendant qu'on tape l'année, la date est hors limites : on attend qu'elle soit complète.
+    if (!jour.value || !jour.validity.valid) return;
+    const [annee, mois, numero] = jour.value.split("-").map(Number);
+    await envoyer({ type: "moment", quand: new Date(annee, mois - 1, numero, 0, Number(heure.value)).getTime() });
+    activer(true);
+  };
+  jour.addEventListener("change", appliquer);
+  heure.addEventListener("input", montrerHeure);
+  heure.addEventListener("change", appliquer); // au lâcher du curseur seulement
+  $("#aujourdhui").addEventListener("click", async () => {
+    await envoyer({ type: "moment", quand: null });
+    montrer(new Date(), 600);
+    activer(false);
+  });
+  cadre.hidden = false;
 }
 
 /** Outils de développement : absents de la version publique, où personne ne répond à « dev-etat ». */

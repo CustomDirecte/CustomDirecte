@@ -14,6 +14,12 @@
       "matches": ["*://*.ecoledirecte.com/*"],
       "run_at": "document_start",
       "world": "MAIN",
+      "js": ["demo/date.js"]
+    },
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
       "js": [
         "noyau/calcul.js", "noyau/outils.js", "noyau/etat.js", "noyau/icones.js", "noyau/modules.js", "noyau/couleurs.js",
         "api/contrat.js", "api/greffe.js", "api/connexion.js", "api/affichage.js", "api/routeur.js", "api/serveur.js",

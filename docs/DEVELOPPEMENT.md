@@ -167,6 +167,7 @@ Tout est dans le `localStorage` du site. Rien n'est envoyé.
 | `customdirecte.accueil` | fenêtre de bienvenue déjà vue, nombre de visites, remerciement déjà affiché |
 | `customdirecte.actif` | `"0"` : extension coupée |
 | `customdirecte.demo`, `customdirecte.demo.faits` | données fictives, devoirs fictifs cochés |
+| `customdirecte.demo.date` | date simulée (décalage en millisecondes), choisie dans le menu de l'icône |
 
 Si EcoleDirecte change une fonction utilisée ici, le menu de l'icône dit ce qui est en pause, et la page garde ses données d'origine.
 

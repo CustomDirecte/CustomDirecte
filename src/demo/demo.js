@@ -28,6 +28,27 @@
     location.reload();
   };
 
+  /* ── Rappel à l'écran ── */
+
+  const CLE_DATE = "customdirecte.demo.date"; // choisie dans le menu de l'icône, appliquée par date.js
+  const dateSimulee = localStorage.getItem(CLE_DATE) !== null;
+
+  function afficherRappel() {
+    const jour = dateSimulee && new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const texte = [CD.demo && "Données fictives", jour && (CD.demo ? jour : `Date simulée : ${jour}`)].filter(Boolean).join(", ");
+    const quitter = CD.creer("button", { type: "button", textContent: "Quitter" });
+    quitter.addEventListener("click", () => {
+      localStorage.removeItem(CLE_DATE);
+      if (CD.demo) CD.activerDemo(false);
+      else location.reload();
+    });
+    document.body.append(CD.creer("div", { className: "cd-demo", attributs: { role: "status" } }, CD.creer("span", { textContent: texte }), quitter));
+  }
+  if (CD.demo || dateSimulee) {
+    if (document.body) afficherRappel();
+    else document.addEventListener("DOMContentLoaded", afficherRappel);
+  }
+
   if (!CD.demo) return;
 
   /* ── Réponses fictives ── */
@@ -141,15 +162,4 @@
       CD.mettreEnPause("Emploi du temps fictif", erreur);
     }
   });
-
-  /* ── Rappel à l'écran ── */
-
-  function afficherRappel() {
-    const quitter = CD.creer("button", { type: "button", textContent: "Quitter" });
-    quitter.addEventListener("click", () => CD.activerDemo(false));
-    document.body.append(CD.creer("div", { className: "cd-demo", attributs: { role: "status" } },
-      CD.creer("span", { textContent: "Données fictives" }), quitter));
-  }
-  if (document.body) afficherRappel();
-  else document.addEventListener("DOMContentLoaded", afficherRappel);
 })();

@@ -11,6 +11,13 @@
   <p id="message" role="status" hidden></p>
   <label id="actif" hidden><span>Extension</span><input type="checkbox" role="switch" name="actif"></label>
   <label id="demo" hidden><span>Données fictives</span><input type="checkbox" role="switch" name="demo"></label>
+  <div id="date" role="group" aria-labelledby="date-titre" hidden>
+    <b id="date-titre">Date simulée</b>
+    <input type="date" id="jour" aria-label="Jour" min="2020-01-01" max="2039-12-31">
+    <input type="range" id="heure" aria-label="Heure" min="360" max="1320" step="5">
+    <output id="heure-texte" for="heure"></output>
+    <button type="button" id="aujourdhui" hidden>Revenir à aujourd'hui</button>
+  </div>
   <button type="button" id="bienvenue" hidden>Revoir le message de bienvenue</button>
   <button type="button" id="principal" hidden></button>
   <details id="dev" hidden>
