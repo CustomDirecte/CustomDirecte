@@ -1,0 +1,159 @@
+# Projet Xcode fabriqué par XcodeGen (`xcodegen` dans ce dossier). Le numéro suit celui de l'extension.
+name: CustomDirecte
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "4.1.0"
+    CURRENT_PROJECT_VERSION: "40100"
+    TARGETED_DEVICE_FAMILY: "1"
+    # La version démo le remplace à la compilation (mobile/outils/ipa.sh).
+    NOM_AFFICHE: CustomDirecte
+targets:
+  CustomDirecte:
+    type: application
+    platform: iOS
+    sources:
+      - path: CustomDirecte
+        excludes: [customdirecte.js]
+      - path: CustomDirecte/customdirecte.js
+        buildPhase: resources
+      - Commun
+    info:
+      path: CustomDirecte/Info.plist
+      properties:
+        CFBundleDisplayName: $(NOM_AFFICHE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [io.github.customdirecte.app.actualisation]
+        NSSupportsLiveActivities: true
+        NSCalendarsFullAccessUsageDescription: Pour mettre tes cours dans l'agenda du téléphone.
+        # Appui long sur l'icône.
+        UIApplicationShortcutItems:
+          - { UIApplicationShortcutItemType: EDT, UIApplicationShortcutItemTitle: Cours, UIApplicationShortcutItemIconSymbolName: calendar }
+          - { UIApplicationShortcutItemType: CAHIER_DE_TEXTES, UIApplicationShortcutItemTitle: Devoirs, UIApplicationShortcutItemIconSymbolName: book }
+          - { UIApplicationShortcutItemType: NOTES, UIApplicationShortcutItemTitle: Notes, UIApplicationShortcutItemIconSymbolName: chart.bar }
+          - { UIApplicationShortcutItemType: MESSAGERIE, UIApplicationShortcutItemTitle: Messages, UIApplicationShortcutItemIconSymbolName: message }
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.customdirecte.app
+            CFBundleURLSchemes: [customdirecte]
+    entitlements:
+      path: CustomDirecte/CustomDirecte.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: Widgets
+      # ipa.sh la retire de l'IPA habituel : AltStore et SideStore ne savent pas l'installer.
+      - target: Montre
+  Montre:
+    type: application
+    platform: watchOS
+    sources:
+      - Montre/App
+      - Montre/Partage
+      - Commun/Modeles.swift
+      - Commun/Logique.swift
+    info:
+      path: Montre/App/Info.plist
+      properties:
+        CFBundleDisplayName: $(NOM_AFFICHE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: io.github.customdirecte.app
+    entitlements:
+      path: Montre/App/Montre.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: MontreWidgets
+  MontreWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Montre/Widgets
+      - Montre/Partage
+      - Commun/Modeles.swift
+      - Commun/Logique.swift
+    info:
+      path: Montre/Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: $(NOM_AFFICHE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Montre/Widgets/MontreWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.watchkitapp.widgets
+        TARGETED_DEVICE_FAMILY: "4"
+  Widgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Commun
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: $(NOM_AFFICHE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: fr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.customdirecte]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.widgets
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: CustomDirecte
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.customdirecte.app.tests
+schemes:
+  CustomDirecte:
+    build:
+      targets:
+        CustomDirecte: all
+        Tests: [test]
+    test:
+      targets: [Tests]

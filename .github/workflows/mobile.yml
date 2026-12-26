@@ -1,0 +1,158 @@
+# Les applications Android et iOS, depuis la branche « mobile ». Rien n'est publié : les fichiers sont des artefacts.
+name: Applications mobiles
+
+on:
+  push:
+    branches: [mobile]
+    paths: ["mobile/**", "src/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version à compiler (« demo » ajoute les données fictives)
+        type: choice
+        default: les-deux
+        options: [les-deux, normale, demo]
+
+permissions:
+  contents: read
+
+env:
+  # Un envoi sur la branche compile les deux.
+  VERSION: ${{ inputs.version || 'les-deux' }}
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: APK et essai sur émulateur
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Dépendances et cache de compilation de Gradle, repris d'une compilation à l'autre.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties') }}
+          restore-keys: gradle-
+      - name: Tests de l'extension
+        run: npm test
+      - name: Tests et compilation de la version normale
+        if: env.VERSION != 'demo'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          gradle -p mobile/android testDebugUnitTest assembleDebug assembleRelease
+          mkdir -p sortie essai
+          apk=mobile/android/app/build/outputs/apk
+          cp $apk/release/app-release.apk sortie/CustomDirecte.apk
+          # La montre Wear OS : même signature que l'APK du téléphone de la même compilation.
+          cp mobile/android/montre/build/outputs/apk/release/montre-release.apk sortie/CustomDirecte-montre.apk
+          cp $apk/debug/app-debug.apk essai/CustomDirecte-essai.apk
+      - uses: actions/upload-artifact@v6
+        if: env.VERSION != 'demo'
+        with:
+          name: android
+          path: sortie/
+      - name: Accès à la virtualisation
+        if: env.VERSION != 'demo'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Émulateur
+        if: env.VERSION != 'demo'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          outils="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-36;google_apis;x86_64"
+          # Sans réponse automatique : seules les licences déjà présentes sur la machine servent.
+          "$outils/sdkmanager" "$image" emulator platform-tools < /dev/null
+          # Sans cela, le profil est créé à un endroit où l'émulateur ne le cherche pas.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$outils/avdmanager" create avd -n essai -k "$image" -d pixel_7
+          "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulateur.log 2>&1 &
+          if ! timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 5; done'; then
+            tail -60 emulateur.log
+            exit 1
+          fi
+      - name: Essai
+        if: env.VERSION != 'demo'
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mobile/outils/essai-android.sh essai/CustomDirecte-essai.apk sortie/CustomDirecte.apk captures
+      # Seulement si tout ce qui précède a réussi. Même machine : la compilation reprend ce qui est déjà fait.
+      - name: Version démo
+        if: env.VERSION != 'normale'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          gradle -p mobile/android assembleDebug -Pdemo
+          mkdir -p demo
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk demo/CustomDirecte-demo.apk
+          cp mobile/android/montre/build/outputs/apk/debug/montre-debug.apk demo/CustomDirecte-demo-montre.apk
+      - name: La démo démarre
+        if: env.VERSION == 'les-deux'
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          paquet=io.github.customdirecte.app
+          adb install -r demo/CustomDirecte-demo.apk
+          adb shell pm grant $paquet.demo android.permission.POST_NOTIFICATIONS
+          adb shell am start -W -n $paquet.demo/$paquet.MainActivity
+          sleep 40
+          adb exec-out screencap -p > captures/7-demo.png
+          adb shell pidof $paquet.demo >/dev/null
+      - uses: actions/upload-artifact@v6
+        if: env.VERSION != 'normale'
+        with:
+          name: android-demo
+          path: demo/
+      - uses: actions/upload-artifact@v6
+        if: always() && env.VERSION != 'demo'
+        with:
+          name: captures-android
+          path: captures/
+
+  ios:
+    name: IPA et essai sur simulateur
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: IPA de la version normale
+        if: env.VERSION != 'demo'
+        run: mobile/outils/ipa.sh
+      - uses: actions/upload-artifact@v6
+        if: env.VERSION != 'demo'
+        with:
+          name: ios
+          path: |
+            mobile/ios/sortie/CustomDirecte.ipa
+            mobile/ios/sortie/CustomDirecte-montre.ipa
+      - name: Tests et captures sur simulateur
+        if: env.VERSION != 'demo'
+        working-directory: mobile/ios
+        run: ../outils/essai-ios.sh "$GITHUB_WORKSPACE/captures"
+      # Seulement si les tests ont réussi. Xcode reprend les fichiers déjà compilés pour la version normale.
+      - name: IPA de la version démo
+        if: env.VERSION != 'normale'
+        run: mobile/outils/ipa.sh --demo
+      - uses: actions/upload-artifact@v6
+        if: env.VERSION != 'normale'
+        with:
+          name: ios-demo
+          path: mobile/ios/sortie/CustomDirecte-demo.ipa
+      - uses: actions/upload-artifact@v6
+        if: always() && env.VERSION != 'demo'
+        with:
+          name: captures-ios
+          path: captures/
