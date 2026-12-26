@@ -36,7 +36,7 @@ android {
     buildFeatures { compose = true }
 }
 
-// Le code injecté : celui de l'extension, plus mobile/web.
+// Le code injecté : celui de l'extension (écrans de téléphone de src/mobile compris), plus mobile/web.
 val construireWeb = tasks.register<Exec>("construireWeb") {
     workingDir = rootDir
     commandLine(listOfNotNull("node", "../outils/construire-web.cjs", "--demo".takeIf { demo }, "--vers", "app/src/main/assets/customdirecte.js"))

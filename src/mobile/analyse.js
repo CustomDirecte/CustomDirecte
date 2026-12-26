@@ -4,7 +4,7 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
   const { creer, appli } = CD;
 
   const GENERALE = "generale";

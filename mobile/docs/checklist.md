@@ -83,6 +83,13 @@ Non coché : pas encore vérifié. Rien n'est vérifié sur un vrai téléphone.
 - [x] « Rester connecté » reconnecte toujours (essayé avec un faux serveur)
 - [ ] « Rester connecté » à essayer avec un vrai compte, sur un appareil
 
+## Extension et application rapprochées
+
+- [x] Écrans de téléphone communs, dans `src/mobile/`
+- [x] L'extension les montre sur une fenêtre étroite et haute, avec un interrupteur dans « Confort »
+- [x] Affichage large inchangé (5 écrans comparés point par point)
+- [ ] À essayer avec un vrai compte, sur un ordinateur et sur Firefox pour Android
+
 ## Fonctions du téléphone sur Android
 
 Essayées sur l'émulateur (Android 16), version démo.

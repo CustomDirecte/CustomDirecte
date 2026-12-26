@@ -4,12 +4,12 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
   const { creer, appli } = CD;
 
-  // Au premier lancement, l'application suit le thème du téléphone.
-  if (!CD.lireMemoire("customdirecte.theme") && !CD.lireMemoire("customdirecte.theme.appli")) CD.definirTheme?.({ mode: "systeme" });
-  CD.ecrireMemoire("customdirecte.theme.appli", 1);
+  // Au premier lancement, l'application suit le thème du téléphone. L'extension garde le choix déjà fait.
+  if (appli.plateforme !== "web" && !CD.lireMemoire("customdirecte.theme") && !CD.lireMemoire("customdirecte.theme.appli")) CD.definirTheme?.({ mode: "systeme" });
+  if (appli.plateforme !== "web") CD.ecrireMemoire("customdirecte.theme.appli", 1);
 
   const THEMES = [
     { mode: "systeme", icone: "sun-moon", nom: "Thème automatique" },

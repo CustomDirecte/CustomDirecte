@@ -4,6 +4,7 @@
  */
 
 (() => {
+  if (!CD.extensionActive || !CD.appli) return;
   const { creer, appli } = CD;
   const racine = document.documentElement;
   racine.dataset.cdAppli = appli.plateforme;
@@ -188,7 +189,7 @@
   window.CDAppli.telecharger = (adresse, nom) => { enregistrer(adresse, nom).catch(CD.signaler); };
 
   const local = (lien) => lien?.href && /^(blob|data):/.test(lien.href);
-  if (appli.plateforme !== "essai") {
+  if (appli.plateforme === "android" || appli.plateforme === "ios") {
     const prendre = (lien) => { if (!local(lien)) return false; enregistrer(lien.href, lien.download).catch(CD.signaler); return true; };
     const { click, dispatchEvent } = HTMLAnchorElement.prototype;
     HTMLAnchorElement.prototype.click = function () { if (!prendre(this)) click.call(this); };

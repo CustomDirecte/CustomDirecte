@@ -17,7 +17,7 @@ test("le manifeste charge chaque fichier une fois, et aucun ne manque", () => {
   const liste = charges(manifeste);
   assert.equal(new Set(liste).size, liste.length, "fichier en double");
   for (const f of liste) assert.ok(fs.existsSync(path.join(SRC, f)), `absent : ${f}`);
-  const presents = ["api", "noyau", "modules", "reglages", "demo", "dev"].flatMap(lister).filter((f) => /\.(js|css)$/.test(f));
+  const presents = ["api", "noyau", "modules", "reglages", "mobile", "demo", "dev"].flatMap(lister).filter((f) => /\.(js|css)$/.test(f));
   assert.deepEqual(presents.filter((f) => !liste.includes(f)), [], "fichiers jamais chargés");
 });
 

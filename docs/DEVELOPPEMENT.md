@@ -47,6 +47,7 @@ Les deux premiers sont indépendants : les données fictives marchent aussi sur 
 | `src/noyau/` | modules, réglages, calcul des moyennes, couleurs, icônes, formulaires |
 | `src/modules/` | un dossier par thème : `notes`, `bac`, `cours`, `confort`, `apparence` |
 | `src/reglages/` | écran des réglages, construit avec les déclarations des modules |
+| `src/mobile/` | écrans de téléphone, communs aux applications (voir `mobile/`) et à l'extension sur une fenêtre étroite (`telephone.js`) |
 | `src/popup/` | menu de l'icône et interrupteurs généraux |
 | `src/demo/`, `src/dev/` | données fictives et outils de développement, absents de la version publique |
 | `src/lib/` | Dark Reader 4.9.67 (licence MIT), pour le mode sombre |

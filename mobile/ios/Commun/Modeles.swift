@@ -1,6 +1,6 @@
 import Foundation
 
-/* La copie envoyée par la page (mobile/web/donnees.js), lue par l'application et les widgets. */
+/* La copie envoyée par la page (src/mobile/donnees.js), lue par l'application et les widgets. */
 
 enum Dates {
     private static func forme(_ modele: String, _ locale: String = "en_US_POSIX") -> DateFormatter {

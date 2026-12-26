@@ -27,7 +27,7 @@
       "run_at": "document_start",
       "world": "MAIN",
       "js": [
-        "lib/avant-darkreader.js", "lib/darkreader.js", "reglages/blocs.js", "reglages/tri-menu.js", "modules/apparence/theme.js", "modules/confort/confort.js",
+        "lib/avant-darkreader.js", "lib/darkreader.js", "mobile/telephone.js", "reglages/blocs.js", "reglages/tri-menu.js", "modules/apparence/theme.js", "modules/confort/confort.js",
         "modules/notes/simulations.js", "modules/notes/donnees.js", "modules/notes/analyse.js", "modules/notes/nouveautes.js",
         "modules/notes/formulaires.js", "modules/notes/graphes.js", "modules/notes/resume.js", "modules/notes/tableau.js",
         "modules/notes/barre.js", "modules/notes/onglets.js", "modules/notes/graphiques.js",
@@ -47,6 +47,16 @@
       "world": "MAIN",
       "js": ["demo/donnees.js", "demo/demo.js"],
       "css": ["demo/demo.css"]
+    },
+    {
+      "matches": ["*://*.ecoledirecte.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "mobile/vues.js", "mobile/donnees.js", "mobile/edt.js", "mobile/devoirs.js", "mobile/analyse.js", "mobile/notes.js",
+        "mobile/messages.js", "mobile/accueil.js", "mobile/menu.js", "mobile/interface.js"
+      ],
+      "css": ["mobile/appli.css", "mobile/vues.css"]
     },
     {
       "matches": ["*://*.ecoledirecte.com/*"],

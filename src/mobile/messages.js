@@ -6,7 +6,7 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
 
   const SEUIL = 90;
   const ligneDe = (e) => e.target.closest?.("ed-messagerie ed-vs-message .un-message");

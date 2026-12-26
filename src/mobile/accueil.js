@@ -6,7 +6,7 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
   const { creer, creerAction, planning, appli } = CD;
   const { cahier } = CD.site;
   const { feuille } = appli.vues;

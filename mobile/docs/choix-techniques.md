@@ -7,14 +7,16 @@
 | Type d'application | Native des deux côtés, avec le vrai site dans une vue web | React Native, Flutter, Capacitor : widgets, Live Activity et notification en direct resteraient à écrire en natif, avec une couche de plus |
 | Android | Kotlin, `WebView`, Glance, `AlarmManager`, `WorkManager` | TWA ou navigateur : impossible d'injecter du code dans le site |
 | iOS | Swift, SwiftUI, `WKWebView`, WidgetKit, ActivityKit | PWA : ni widget ni Live Activity, et pas d'injection |
-| Code injecté | Celui de l'extension (`src/`), plus `mobile/web/` | Une copie pour mobile : elle vieillirait à côté de l'originale |
+| Code injecté | Celui de l'extension (`src/`, écrans de téléphone compris), plus `mobile/web/` | Une copie pour mobile : elle vieillirait à côté de l'originale |
 | Serveur | Aucun | Il faudrait lui confier les identifiants des élèves |
 
 ## Une seule source pour l'interface
 
 `mobile/outils/construire-web.cjs` lit `src/manifest.json`, met bout à bout les scripts et les styles de l'extension
-qui tournent dans la page, ajoute `mobile/web/`, et produit `customdirecte.js`. Les deux applications injectent ce
-fichier avant le code du site. L'extension sur ordinateur ne change pas : rien de `mobile/` n'est dans son manifeste.
+qui tournent dans la page, ajoute les écrans de téléphone (`src/mobile/`) et ce qui n'est qu'aux applications
+(`mobile/web/` : pont, réglages de l'application, « Rester connecté »), et produit `customdirecte.js`. Les deux
+applications injectent ce fichier avant le code du site. L'extension montre les mêmes écrans sur une fenêtre étroite
+et haute ; sur une fenêtre large, elle ne change pas.
 
 ```
 src/ (extension) ─┐

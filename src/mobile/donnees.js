@@ -6,7 +6,7 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
   const { appli, planning } = CD;
   const { cahier } = CD.site;
   const SEMAINES = 3;

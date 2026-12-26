@@ -1,6 +1,8 @@
 /**
  * @fileOverview Fabrique `customdirecte.js`, le code que les applications injectent dans EcoleDirecte :
- * les scripts et les styles de l'extension qui tournent dans la page (`src/manifest.json`), puis `mobile/web/`.
+ * les scripts et les styles de l'extension qui tournent dans la page (`src/manifest.json`), puis les écrans de
+ * téléphone (`src/mobile/`, que l'extension montre aussi sur une fenêtre étroite) et ce qui n'est qu'à l'application
+ * (`mobile/web/`).
  *
  * Usage : node mobile/outils/construire-web.cjs [--demo] [--vers fichier]
  *   --demo : version démo, avec le mode démo de l'extension toujours actif
@@ -20,7 +22,12 @@ const { values: { demo, vers } } = parseArgs({
 
 // Après l'extension. `vues.js` donne les briques des écrans, `reglages.js` déclare les modules dont les autres
 // lisent les valeurs, `interface.js` passe en dernier.
-const MOBILE = ["pont.js", "vues.js", "reglages.js", "apercu.js", "session.js", "donnees.js", "edt.js", "devoirs.js", "analyse.js", "notes.js", "messages.js", "accueil.js", "menu.js", "interface.js"];
+const ecran = (f) => path.join(source, "mobile", f);
+const propre = (f) => path.join(web, f);
+const MOBILE = [
+  propre("pont.js"), ecran("vues.js"), propre("reglages.js"), propre("apercu.js"), propre("session.js"),
+  ...["donnees.js", "edt.js", "devoirs.js", "analyse.js", "notes.js", "messages.js", "accueil.js", "menu.js", "interface.js"].map(ecran),
+];
 /** Ce que l'application redessine pour le téléphone : la version de l'extension reste dehors. */
 const REMPLACES = ["modules/cours/edt.js"];
 
@@ -30,17 +37,18 @@ function assembler() {
   const manifeste = JSON.parse(lire(path.join(source, "manifest.json")));
   // Les blocs du monde de la page. Le pont avec le bouton de l'extension et les outils de développement restent dehors.
   const blocs = manifeste.content_scripts.filter((s) => s.world === "MAIN");
-  const garder = (f) => (demo || !f.startsWith("demo/")) && !REMPLACES.includes(f);
+  // Les écrans de téléphone sont ajoutés plus bas, après le pont de l'application.
+  const garder = (f) => (demo || !f.startsWith("demo/")) && !f.startsWith("mobile/") && !REMPLACES.includes(f);
   const scripts = [
     // Avant l'extension : son mode démo lit ce choix en démarrant.
     ...(demo ? [path.join(web, "demo.js")] : []),
     ...blocs.flatMap((b) => b.js).filter(garder).map((f) => path.join(source, f)),
-    ...MOBILE.map((f) => path.join(web, f)),
+    ...MOBILE,
   ];
   const styles = [
     ...blocs.flatMap((b) => b.css ?? []).filter(garder).map((f) => path.join(source, f)),
-    path.join(web, "appli.css"),
-    path.join(web, "vues.css"),
+    ecran("appli.css"),
+    ecran("vues.css"),
   ];
   const version = manifeste.version_name ?? manifeste.version;
 

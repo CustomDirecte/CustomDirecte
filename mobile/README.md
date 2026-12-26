@@ -70,7 +70,7 @@ Sur GitHub, « Run workflow » avec le choix de la version n'apparaît qu'une fo
 
 Double-cliquer sur `mobile/apercu.cmd` (ou `node mobile/apercu/serveur.cjs`). La page ouverte montre le site dans un
 cadre de téléphone, les widgets, l'écran verrouillé et les notifications ; elle se recharge à chaque enregistrement
-dans `src/` ou `mobile/web/`. Il faut Node 22 et Chrome.
+dans `src/` ou `mobile/web/` (les écrans de téléphone sont dans `src/mobile/`). Il faut Node 22 et Chrome.
 
 Pour voir une journée de cours pendant les vacances : choisir le jour et l'heure dans « Moment simulé », cocher « Aussi
 dans le site » (il se recharge à cette date) et « Données fictives » si le compte est vide.

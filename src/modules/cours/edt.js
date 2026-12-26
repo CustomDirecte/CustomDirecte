@@ -6,7 +6,8 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  // En affichage téléphone, `mobile/edt.js` prend la place.
+  if (!CD.extensionActive || CD.appli) return;
   const { creer, planning } = CD;
   const { cahier } = CD.site;
   const ETROIT = matchMedia("(max-width: 760px)");

@@ -6,7 +6,7 @@
  */
 
 (() => {
-  if (!CD.extensionActive) return;
+  if (!CD.extensionActive || !CD.appli) return;
   const { creer, planning, appli } = CD;
   const { cahier } = CD.site;
   /** Semaines prêtes de chaque côté du jour regardé. */
