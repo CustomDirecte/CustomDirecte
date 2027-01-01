@@ -17,10 +17,6 @@
   if (surOrdinateur) {
     CD.module({ id: "accueil-resume", groupe: "confort", nom: "Devoirs et dernières notes sur l'accueil", mots: "accueil résumé tableau de bord prochain cours" });
     CD.module({ id: "quoi-de-neuf", groupe: "confort", nom: "Cloche « Quoi de neuf »", mots: "notifications nouveautés alertes" });
-    // Un seul centre de notifications : quand notre cloche est là, celle du site et sa colonne se retirent.
-    const remplacerCloche = () => document.documentElement.toggleAttribute("data-cd-cloche", CD.actif("quoi-de-neuf"));
-    remplacerCloche();
-    CD.surReglages(remplacerCloche);
   }
 
   const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -182,9 +178,21 @@
     });
   }
 
+  /**
+   * Sur ordinateur, un seul centre de notifications : notre cloche remplace celle du site et sa colonne. Seulement
+   * pour un compte élève : les autres n'y trouveraient pas toutes leurs nouveautés.
+   */
+  function clocheSurOrdinateur() {
+    let compte = null;
+    try { compte = CD.site.service("comptes").currentUser; } catch { /* pas encore chargé */ }
+    const oui = CD.actif("quoi-de-neuf") && compte?.typeCompte === "E";
+    document.documentElement.toggleAttribute("data-cd-cloche", oui);
+    return oui;
+  }
+
   appli.vues.ajouterBoutonHaut({
     id: "notifs",
-    visible: () => !surOrdinateur || CD.actif("quoi-de-neuf"),
+    visible: () => !surOrdinateur || (appli.estTelephone() ? CD.actif("quoi-de-neuf") : clocheSurOrdinateur()),
     creer() {
       const bouton = creer("button", { type: "button", className: "cd-m-cloche" }, CD.icone("bell", 21), creer("i"));
       bouton.addEventListener("click", ouvrirCentre);
