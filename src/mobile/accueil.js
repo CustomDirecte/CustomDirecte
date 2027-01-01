@@ -15,8 +15,12 @@
 
   const surOrdinateur = appli.plateforme === "web";
   if (surOrdinateur) {
-    CD.module({ id: "accueil-resume", groupe: "confort", nom: "Ma journée, devoirs et notes sur l'accueil", mots: "accueil résumé tableau de bord" });
+    CD.module({ id: "accueil-resume", groupe: "confort", nom: "Devoirs et dernières notes sur l'accueil", mots: "accueil résumé tableau de bord prochain cours" });
     CD.module({ id: "quoi-de-neuf", groupe: "confort", nom: "Cloche « Quoi de neuf »", mots: "notifications nouveautés alertes" });
+    // Un seul centre de notifications : quand notre cloche est là, celle du site et sa colonne se retirent.
+    const remplacerCloche = () => document.documentElement.toggleAttribute("data-cd-cloche", CD.actif("quoi-de-neuf"));
+    remplacerCloche();
+    CD.surReglages(remplacerCloche);
   }
 
   const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -320,15 +324,66 @@
     return boutons.length ? creer("nav", { className: "cd-m-raccourcis", attributs: { "aria-label": "Raccourcis" } }, ...boutons) : null;
   }
 
+  /* ── Sur un grand écran ── */
+
+  /** Quand la journée est finie, la carte du site est vide : on annonce le cours suivant. */
+  function carteProchain(e) {
+    const maintenant = new Date();
+    const suivant = (e?.cours ?? []).find((c) => !c.annule && depuisIso(c.fin) > maintenant);
+    if (!suivant || suivant.debut.slice(0, 10) === AUJOURDHUI()) return null;
+    const bouton = teinter(creer("button", { type: "button", className: "cd-m-vedette" },
+      creer("small", { textContent: `Prochain cours · ${quand(suivant.debut)} à ${heure(depuisIso(suivant.debut))}` }),
+      creer("b", { textContent: suivant.titre }),
+      creer("span", { textContent: [suivant.salle, suivant.prof].filter(Boolean).join(" · ") })), suivant.couleur);
+    bouton.addEventListener("click", () => ouvrir("EDT"));
+    return bouton;
+  }
+
+  /**
+   * Nos blocs prennent place en tête des colonnes de l'accueil du site, sans répéter ce qu'il montre déjà
+   * (emploi du temps, informations, agenda, nouveautés).
+   */
+  function colonnes() {
+    const gauche = creer("div", { className: "cd-accueil" });
+    const droite = creer("div", { className: "cd-accueil" });
+    const enCarte = (element) => {
+      if (element.classList.contains("cd-m-carte")) element.classList.add("card", "card-accueil");
+      return element;
+    };
+    function placer() {
+      const site = document.querySelector("#main .accueileleve");
+      if (!site) return;
+      const a = site.querySelector(".row > .d-flex.flex-column:not(.blocs-colonne)");
+      const b = site.querySelector(".row > .blocs-colonne");
+      // Une seule colonne (ou aucune, le site n'ayant rien à montrer) : tout va dans celle qui reste.
+      const repli = site.firstElementChild;
+      for (const [bloc, colonne] of [[gauche, a ?? b], [droite, b ?? a]]) {
+        const cible = colonne ?? repli;
+        if (!cible || (bloc.parentElement === cible && bloc.isConnected)) continue;
+        if (bloc === droite && cible === gauche.parentElement) gauche.after(bloc);
+        else cible.prepend(bloc);
+      }
+    }
+    return {
+      placer,
+      remplir(e, dessiner) {
+        gauche.replaceChildren(...[e && carteDevoirs(e, dessiner)].filter(Boolean).map(enCarte));
+        droite.replaceChildren(...[e && carteProchain(e), e && carteNotes(e)].filter(Boolean).map(enCarte));
+        placer();
+      },
+      detruire() { gauche.remove(); droite.remove(); },
+    };
+  }
+
   function creerVue(hote, contexte, telephone) {
     let minuterie = 0;
+    const ordinateur = telephone ? null : colonnes();
     const dessiner = () => {
       clearTimeout(minuterie);
       lireFil();
       const e = eleve();
-      if (!telephone) {
-        // Sur ordinateur, le site garde son accueil : nos cartes s'ajoutent au-dessus.
-        hote.replaceChildren(...(e ? [carteCours(e), carteDevoirs(e, dessiner), carteNotes(e), carteNouveautes(dessiner)].filter(Boolean) : []));
+      if (ordinateur) {
+        ordinateur.remplir(e, dessiner);
         CD.site.dehors(() => { minuterie = setTimeout(() => { if (hote.isConnected) dessiner(); }, 60_000); });
         return;
       }
@@ -352,7 +407,11 @@
       CD.site.dehors(() => { minuterie = setTimeout(() => { if (hote.isConnected) dessiner(); }, 60_000); });
     };
     suivis.add(dessiner);
-    return { dessiner, detruire() { clearTimeout(minuterie); suivis.delete(dessiner); } };
+    return {
+      dessiner,
+      placer: () => ordinateur?.placer(),
+      detruire() { clearTimeout(minuterie); suivis.delete(dessiner); ordinateur?.detruire(); },
+    };
   }
 
   appli.surCopie(() => annoncer());

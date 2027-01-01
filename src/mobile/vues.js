@@ -199,6 +199,8 @@
       courante = { page, hote, adresse, telephone, vue: page.creer(hote, contexte(), telephone) };
       courante.vue.dessiner();
     }
+    // Une page qui se mêle à celle du site remet ses blocs en place quand le site redessine la sienne.
+    courante.vue.placer?.();
     marquer("cdOrigine", telephone && originales.has(page.code) ? page.code : undefined);
     marquer("cdVue", telephone ? page.code : undefined);
   }

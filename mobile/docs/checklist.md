@@ -88,7 +88,8 @@ Non coché : pas encore vérifié. Rien n'est vérifié sur un vrai téléphone.
 - [x] Écrans de téléphone communs, dans `src/mobile/`
 - [x] L'extension les montre sur une fenêtre étroite et haute, avec un interrupteur dans « Confort »
 - [x] Passage de large à étroit sans recharger la page, donc sans reconnexion
-- [x] Sur ordinateur : « Ma journée », devoirs, notes et « Quoi de neuf » sur l'accueil, cloche en haut
+- [x] Sur ordinateur : devoirs et dernières notes dans les colonnes de l'accueil, prochain cours quand la journée est finie
+- [x] Sur ordinateur : un seul centre de notifications (la cloche et la colonne du site se retirent)
 - [x] Deux interrupteurs dans « Confort » pour les couper
 - [x] Réglages partagés entre les deux affichages (emploi du temps compris)
 - [ ] À essayer avec un vrai compte, sur un ordinateur et sur Firefox pour Android
